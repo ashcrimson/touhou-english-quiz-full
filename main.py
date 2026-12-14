@@ -32,6 +32,52 @@ menu = Menu()
 
 
 # --------------------------------------------------
+# AUDIO
+# --------------------------------------------------
+
+AUDIO_DIR = BASE_DIR / "assets" / "audio"
+MUSIC_START_SECONDS = 3.0
+audio_ready = False
+sounds = {}
+
+
+def initialize_audio():
+    """Start audio after the first browser interaction (required by pygbag)."""
+    global audio_ready, sounds
+
+    if audio_ready:
+        return True
+
+    try:
+        pygame.mixer.init()
+        sounds = {
+            "correct": pygame.mixer.Sound(str(AUDIO_DIR / "correct.ogg")),
+            "miss": pygame.mixer.Sound(str(AUDIO_DIR / "miss.ogg")),
+            "flip": pygame.mixer.Sound(str(AUDIO_DIR / "flip.ogg")),
+        }
+        audio_ready = True
+        return True
+    except (pygame.error, FileNotFoundError) as error:
+        print(f"No se pudo inicializar el audio: {error}")
+        return False
+
+
+def play_music(filename):
+    if not initialize_audio():
+        return
+    try:
+        pygame.mixer.music.load(str(AUDIO_DIR / filename))
+        pygame.mixer.music.play(-1, start=MUSIC_START_SECONDS)
+    except pygame.error as error:
+        print(f"No se pudo reproducir la música: {error}")
+
+
+def play_sound(name):
+    if initialize_audio() and name in sounds:
+        sounds[name].play()
+
+
+# --------------------------------------------------
 # COLORES Y FUENTES
 # --------------------------------------------------
 
@@ -286,10 +332,16 @@ async def main():
 
     running = True
     game_state = "menu"
+    music_started = False
 
     while running:
 
         for event in pygame.event.get():
+
+            if event.type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN):
+                if not music_started:
+                    play_music("Main Menu Theme.ogg")
+                    music_started = True
 
             if event.type == pygame.QUIT:
                 running = False
@@ -302,6 +354,7 @@ async def main():
                     if game_state != "menu":
 
                         game_state = "menu"
+                        play_music("Main Menu Theme.ogg")
 
             # MENÚ PRINCIPAL
             if game_state == "menu":
@@ -309,9 +362,13 @@ async def main():
                 action = menu.handle_event(event)
 
                 if action == "quit":
+                    pygame.mixer.music.stop() if audio_ready else None
                     running = False
 
                 elif action == "play":
+
+                    play_sound("flip")
+                    play_music("game.ogg")
 
                     selected_answer = None
                     answer_result = None
@@ -319,6 +376,9 @@ async def main():
                     game_state = "game"
 
                 elif action == "help":
+
+                    play_sound("flip")
+                    play_music("howto.ogg")
 
                     game_state = "help"
 
@@ -340,6 +400,10 @@ async def main():
 
                                 answer_result = (
                                     selected_answer == correct_answer
+                                )
+
+                                play_sound(
+                                    "correct" if answer_result else "miss"
                                 )
 
         # DIBUJAR PANTALLA
