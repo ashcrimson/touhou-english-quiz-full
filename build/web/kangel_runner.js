@@ -8,18 +8,15 @@
 
     if (!panel || !overlay || !footer) return;
 
-    // Dimensiones internas del juego
     const WIDTH = 800;
     const HEIGHT = 320;
     const GROUND = 265;
 
     const canvas = document.createElement("canvas");
-
     canvas.id = "kangel-runner";
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
-
-    canvas.setAttribute("aria-label", "KAngel runner");
+    canvas.setAttribute("aria-label", "Yukkuri Reimu runner");
 
     canvas.style.cssText = `
         position: fixed;
@@ -29,7 +26,7 @@
         width: 100vw;
         height: 100vh;
         margin: 0;
-        background: rgba(255, 40, 145, 0.08);
+        background: #55b9f5;
         border: 0;
         touch-action: none;
         cursor: pointer;
@@ -40,10 +37,7 @@
     canvas.style.pointerEvents = "auto";
     overlay.insertBefore(canvas, panel);
 
-    // Motor compartido: sirve tanto para Worker como para Safari.
     function runnerEngine(workerMode, mainCanvas, gameWidth, gameHeight, groundY) {
-        // Estas variables deben existir también dentro del Worker. No puede
-        // acceder a las constantes del documento principal.
         const WIDTH = gameWidth || 800;
         const HEIGHT = gameHeight || 320;
         const GROUND = groundY || 265;
@@ -94,77 +88,334 @@
             }
         }
 
+        // ======================================
+        // YUKKURI REIMU
+        // ======================================
+
         function drawPlayer() {
             const x = PLAYER_X;
             const y = state.playerY;
 
             ctx.save();
 
-            // Cabello
-            ctx.fillStyle = "#29202e";
+            // Sombra.
+            ctx.fillStyle = "rgba(20, 12, 35, 0.22)";
             ctx.beginPath();
-            ctx.arc(x + 25, y + 18, 23, 0, Math.PI * 2);
+            ctx.ellipse(
+                x + 25, GROUND - 2,
+                23, 4, 0, 0, Math.PI * 2
+            );
             ctx.fill();
 
-            // Cabeza
-            ctx.fillStyle = "#ffe0df";
+            // Cabello negro.
+            ctx.fillStyle = "#211b2b";
             ctx.beginPath();
-            ctx.arc(x + 25, y + 19, 16, 0, Math.PI * 2);
+            ctx.arc(x + 25, y + 32, 27, 0, Math.PI * 2);
             ctx.fill();
 
-            // Ojos
-            ctx.fillStyle = "#ed438f";
-            ctx.fillRect(x + 17, y + 18, 4, 5);
-            ctx.fillRect(x + 29, y + 18, 4, 5);
-
-            // Lazos
-            ctx.fillStyle = "#ff355f";
             ctx.beginPath();
-            ctx.arc(x + 8, y + 4, 10, 0, Math.PI * 2);
-            ctx.arc(x + 42, y + 4, 10, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Vestido
-            ctx.fillStyle = "#ff477e";
-            ctx.beginPath();
-            ctx.moveTo(x + 12, y + 38);
-            ctx.lineTo(x + 38, y + 38);
-            ctx.lineTo(x + 47, y + 64);
-            ctx.lineTo(x + 3, y + 64);
+            ctx.moveTo(x + 5, y + 29);
+            ctx.lineTo(x - 1, y + 49);
+            ctx.lineTo(x + 11, y + 54);
+            ctx.lineTo(x + 14, y + 39);
             ctx.closePath();
             ctx.fill();
 
-            // Detalle blanco
-            ctx.fillStyle = "#fff0f5";
-            ctx.fillRect(x + 22, y + 39, 7, 24);
+            ctx.beginPath();
+            ctx.moveTo(x + 45, y + 29);
+            ctx.lineTo(x + 51, y + 49);
+            ctx.lineTo(x + 39, y + 54);
+            ctx.lineTo(x + 36, y + 39);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cara.
+            ctx.fillStyle = "#ffe2cf";
+            ctx.beginPath();
+            ctx.arc(x + 25, y + 32, 23, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Flequillo.
+            ctx.fillStyle = "#211b2b";
+            ctx.beginPath();
+            ctx.moveTo(x + 3, y + 24);
+            ctx.quadraticCurveTo(x + 7, y + 2, x + 27, y + 7);
+            ctx.quadraticCurveTo(x + 45, y + 5, x + 48, y + 25);
+            ctx.lineTo(x + 39, y + 21);
+            ctx.lineTo(x + 32, y + 29);
+            ctx.lineTo(x + 25, y + 21);
+            ctx.lineTo(x + 16, y + 29);
+            ctx.closePath();
+            ctx.fill();
+
+            // Ojos.
+            ctx.fillStyle = "#241b2b";
+            ctx.beginPath();
+            ctx.ellipse(x + 16, y + 34, 2.8, 4.2, 0, 0, Math.PI * 2);
+            ctx.ellipse(x + 34, y + 34, 2.8, 4.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x + 15, y + 32, 1.5, 1.5);
+            ctx.fillRect(x + 33, y + 32, 1.5, 1.5);
+
+            // Mejillas.
+            ctx.fillStyle = "rgba(244, 112, 132, 0.48)";
+            ctx.beginPath();
+            ctx.ellipse(x + 10, y + 42, 5, 2.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(x + 40, y + 42, 5, 2.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sonrisa.
+            ctx.strokeStyle = "#9c4c58";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(x + 25, y + 41, 4, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+
+            // Lazo rojo.
+            ctx.fillStyle = "#c91f38";
+            ctx.beginPath();
+            ctx.moveTo(x + 28, y + 12);
+            ctx.lineTo(x + 42, y - 1);
+            ctx.lineTo(x + 43, y + 14);
+            ctx.lineTo(x + 31, y + 19);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(x + 23, y + 12);
+            ctx.lineTo(x + 8, y - 1);
+            ctx.lineTo(x + 9, y + 15);
+            ctx.lineTo(x + 22, y + 19);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#f4d6dc";
+            ctx.beginPath();
+            ctx.arc(x + 26, y + 14, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "#f8dce2";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 11, y + 3);
+            ctx.lineTo(x + 19, y + 12);
+            ctx.moveTo(x + 40, y + 3);
+            ctx.lineTo(x + 32, y + 12);
+            ctx.stroke();
 
             ctx.restore();
         }
 
-        function drawObstacle(obstacle) {
-            ctx.fillStyle = "#b85bff";
-            ctx.fillRect(
-                obstacle.x,
-                GROUND - OBSTACLE_H,
-                OBSTACLE_W,
-                OBSTACLE_H
-            );
+        // ======================================
+        // ESCENARIO: SANTUARIO HAKUREI
+        // ======================================
 
-            ctx.fillStyle = "#f5d4ff";
-            ctx.fillRect(
-                obstacle.x + 8,
-                GROUND - OBSTACLE_H + 10,
-                8,
-                10
-            );
+        function drawCloud(x, y, scale = 1) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+            ctx.beginPath();
+            ctx.arc(0, 8, 13, 0, Math.PI * 2);
+            ctx.arc(15, 0, 17, 0, Math.PI * 2);
+            ctx.arc(31, 8, 13, 0, Math.PI * 2);
+            ctx.arc(17, 12, 13, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
         }
+
+        function drawMountain(x, baseY, width, height, color) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x, baseY);
+            ctx.lineTo(x + width * 0.5, baseY - height);
+            ctx.lineTo(x + width, baseY);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawBackground() {
+            // Cielo.
+            const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
+            sky.addColorStop(0, "#55b9f5");
+            sky.addColorStop(1, "#c5edff");
+
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, WIDTH, GROUND);
+
+            // Montañas.
+            drawMountain(-80, 230, 300, 125, "#86bd9a");
+            drawMountain(100, 230, 310, 155, "#6fa989");
+            drawMountain(340, 230, 290, 125, "#83b998");
+            drawMountain(560, 230, 320, 155, "#659c7b");
+
+            // Nubes en movimiento.
+            const cloudOffset = (state.score * 2) % (WIDTH + 100);
+
+            drawCloud(80 - cloudOffset * 0.25, 55, 1.1);
+            drawCloud(390 - cloudOffset * 0.25, 90, 0.8);
+            drawCloud(690 - cloudOffset * 0.25, 45, 1.2);
+
+            // Vegetación distante.
+            ctx.fillStyle = "#397d58";
+            ctx.fillRect(0, 220, WIDTH, 45);
+
+            // Árboles.
+            for (let i = 0; i < 10; i++) {
+                const x = i * 100 + 20;
+
+                ctx.fillStyle = "#76523c";
+                ctx.fillRect(x + 10, 185, 8, 50);
+
+                ctx.fillStyle = "#347e4d";
+                ctx.beginPath();
+                ctx.arc(x + 14, 182, 24, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#4e9c60";
+                ctx.beginPath();
+                ctx.arc(x + 2, 172, 14, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Santuario Hakurei.
+            ctx.save();
+            ctx.translate(525, 0);
+
+            // Escalones.
+            ctx.fillStyle = "#aaa5a0";
+            ctx.fillRect(35, 224, 210, 7);
+            ctx.fillRect(20, 231, 240, 7);
+
+            // Edificio.
+            ctx.fillStyle = "#f2e8d5";
+            ctx.fillRect(75, 145, 135, 75);
+
+            // Paredes.
+            ctx.fillStyle = "#d9c9ae";
+            ctx.fillRect(75, 145, 12, 75);
+            ctx.fillRect(198, 145, 12, 75);
+
+            // Estructura roja.
+            ctx.fillStyle = "#a72c32";
+            ctx.fillRect(65, 140, 155, 10);
+            ctx.fillRect(65, 155, 10, 65);
+            ctx.fillRect(210, 155, 10, 65);
+
+            // Puerta.
+            ctx.fillStyle = "#6f292c";
+            ctx.fillRect(125, 170, 38, 50);
+
+            // Ventanas.
+            ctx.fillStyle = "#a72c32";
+            ctx.fillRect(91, 165, 23, 29);
+            ctx.fillRect(176, 165, 23, 29);
+
+            ctx.fillStyle = "#fff2d8";
+            ctx.fillRect(95, 169, 15, 21);
+            ctx.fillRect(180, 169, 15, 21);
+
+            // Techo.
+            ctx.fillStyle = "#363b4a";
+            ctx.beginPath();
+            ctx.moveTo(48, 145);
+            ctx.lineTo(115, 105);
+            ctx.lineTo(180, 105);
+            ctx.lineTo(240, 145);
+            ctx.lineTo(220, 145);
+            ctx.lineTo(178, 120);
+            ctx.lineTo(116, 120);
+            ctx.lineTo(67, 145);
+            ctx.closePath();
+            ctx.fill();
+
+            // Borde del techo.
+            ctx.strokeStyle = "#a72c32";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(48, 145);
+            ctx.lineTo(115, 105);
+            ctx.lineTo(180, 105);
+            ctx.lineTo(240, 145);
+            ctx.stroke();
+
+            // Torii.
+            ctx.fillStyle = "#bd303b";
+            ctx.fillRect(15, 175, 8, 60);
+            ctx.fillRect(53, 175, 8, 60);
+            ctx.fillRect(8, 168, 60, 9);
+            ctx.fillRect(3, 164, 70, 5);
+
+            ctx.restore();
+
+            // Camino de piedra.
+            ctx.fillStyle = "#c8bba8";
+            ctx.fillRect(0, 235, WIDTH, GROUND - 235);
+
+            ctx.strokeStyle = "rgba(105, 94, 84, 0.25)";
+            ctx.lineWidth = 1;
+
+            for (let i = 0; i < WIDTH; i += 55) {
+                ctx.beginPath();
+                ctx.moveTo(i, 244);
+                ctx.lineTo(i + 35, 244);
+                ctx.moveTo(i + 15, 255);
+                ctx.lineTo(i + 48, 255);
+                ctx.stroke();
+            }
+
+            // Hierba en primer plano.
+            ctx.fillStyle = "#4b9a55";
+            ctx.fillRect(0, GROUND - 5, WIDTH, 5);
+
+            ctx.fillStyle = "#83c75f";
+            for (let i = 0; i < WIDTH; i += 18) {
+                ctx.fillRect(i, GROUND - 7, 3, 4);
+            }
+        }
+
+        // ======================================
+        // OBSTÁCULOS: OFUDA
+        // ======================================
+
+        function drawObstacle(obstacle) {
+            const x = obstacle.x;
+            const y = GROUND - OBSTACLE_H;
+
+            // Sombra.
+            ctx.fillStyle = "rgba(40, 30, 30, 0.2)";
+            ctx.fillRect(x - 3, GROUND - 3, OBSTACLE_W + 6, 5);
+
+            // Amuleto.
+            ctx.fillStyle = "#fff4df";
+            ctx.fillRect(x + 4, y, 22, OBSTACLE_H);
+
+            // Borde rojo.
+            ctx.strokeStyle = "#b52b37";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 4, y, 22, OBSTACLE_H);
+
+            // Símbolos.
+            ctx.fillStyle = "#c42b3c";
+            ctx.fillRect(x + 9, y + 9, 12, 4);
+            ctx.fillRect(x + 12, y + 19, 6, 5);
+            ctx.fillRect(x + 9, y + 31, 12, 3);
+        }
+
+        // ======================================
+        // ACTUALIZAR JUEGO
+        // ======================================
 
         function update(delta) {
             if (state.gameOver) return;
 
             const factor = delta / 16.67;
 
-            // Movimiento de KAngel
+            // Movimiento de Reimu.
             state.velocity += 0.55 * factor;
             state.playerY += state.velocity * factor;
 
@@ -174,7 +425,7 @@
                 state.jumping = false;
             }
 
-            // Aparición de obstáculos
+            // Aparición de obstáculos.
             state.spawn += delta;
 
             if (state.spawn > 1500) {
@@ -182,7 +433,7 @@
                 state.spawn = 0;
             }
 
-            // Movimiento y colisiones
+            // Movimiento y colisiones.
             for (const obstacle of state.obstacles) {
                 obstacle.x -= 4 * factor;
 
@@ -204,42 +455,27 @@
             state.score += factor * 0.12;
         }
 
+        // ======================================
+        // DIBUJAR TODO
+        // ======================================
+
         function draw() {
             ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
-            // Fondo
-            ctx.fillStyle = "rgba(255, 40, 145, 0.035)";
-            ctx.fillRect(0, 0, WIDTH, HEIGHT);
+            drawBackground();
 
-            // Estrellas decorativas
-            ctx.fillStyle = "#ff9dce";
-
-            for (let i = 0; i < 25; i++) {
-                const x = (i * 83 + state.score * 12) % WIDTH;
-                const y = 25 + (i * 37) % 190;
-
-                ctx.fillRect(x, y, 4, 4);
-            }
-
-            // Suelo
-            ctx.strokeStyle = "rgba(255, 100, 180, 0.75)";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(0, GROUND);
-            ctx.lineTo(WIDTH, GROUND);
-            ctx.stroke();
-
-            // Personaje y obstáculos
             drawPlayer();
 
             for (const obstacle of state.obstacles) {
                 drawObstacle(obstacle);
             }
 
-            // Puntuación
-            ctx.fillStyle = "#ffd4e9";
+            // Puntuación.
+            ctx.fillStyle = "#ffffff";
             ctx.font = "bold 22px monospace";
             ctx.textAlign = "right";
+            ctx.shadowColor = "#284c75";
+            ctx.shadowBlur = 4;
 
             ctx.fillText(
                 "SCORE: " + Math.floor(state.score),
@@ -247,39 +483,60 @@
                 35
             );
 
-            // Game Over
+            ctx.shadowBlur = 0;
+
+            // Game Over.
             if (state.gameOver) {
-                ctx.fillStyle = "rgba(12, 5, 15, 0.82)";
+                ctx.fillStyle = "rgba(20, 25, 40, 0.82)";
                 ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
                 ctx.textAlign = "center";
-                ctx.fillStyle = "#ff75b9";
+                ctx.fillStyle = "#ff777e";
                 ctx.font = "bold 36px monospace";
-                ctx.fillText("GAME OVER!", WIDTH / 2, 135);
+
+                ctx.fillText(
+                    "GAME OVER!",
+                    WIDTH / 2,
+                    135
+                );
 
                 ctx.fillStyle = "#ffffff";
                 ctx.font = "bold 18px monospace";
+
                 ctx.fillText(
                     "TAP OR PRESS SPACE TO RETRY",
                     WIDTH / 2,
                     175
                 );
+
             } else if (state.score < 5) {
                 ctx.textAlign = "center";
-                ctx.fillStyle = "#eeb9d4";
+                ctx.fillStyle = "#ffffff";
                 ctx.font = "bold 17px monospace";
+                ctx.shadowColor = "#284c75";
+                ctx.shadowBlur = 4;
+
                 ctx.fillText(
                     "TAP OR PRESS SPACE TO JUMP!",
                     WIDTH / 2,
                     65
                 );
+
+                ctx.shadowBlur = 0;
             }
         }
+
+        // ======================================
+        // BUCLE PRINCIPAL
+        // ======================================
 
         function frame(now) {
             if (!running) return;
 
-            if (!workerMode && overlay.classList.contains("boot-hidden")) {
+            if (
+                !workerMode &&
+                overlay.classList.contains("boot-hidden")
+            ) {
                 running = false;
                 cancelAnimationFrame(state.animationId);
                 return;
@@ -334,7 +591,10 @@
         return jump;
     }
 
-    // Detectar compatibilidad con Web Worker y OffscreenCanvas
+    // ======================================
+    // WEB WORKER / SAFARI
+    // ======================================
+
     const canUseWorker =
         typeof Worker !== "undefined" &&
         typeof OffscreenCanvas !== "undefined" &&
@@ -354,7 +614,6 @@
             );
 
             const workerURL = URL.createObjectURL(blob);
-
             worker = new Worker(workerURL);
 
             const offscreen = canvas.transferControlToOffscreen();
@@ -368,7 +627,7 @@
 
         } catch (error) {
             console.warn(
-                "KAngel Runner: Worker no disponible, usando Canvas normal.",
+                "Touhou Runner: Worker no disponible, usando Canvas normal.",
                 error
             );
 
@@ -379,7 +638,6 @@
         }
     }
 
-    // Alternativa para Safari antiguo
     if (!worker) {
         fallbackJump = runnerEngine(false, canvas);
     }
@@ -392,12 +650,13 @@
         }
     }
 
-    // Controles táctiles
-    canvas.addEventListener("pointerdown", () => {
-    jump();
-});
+    // Controles táctiles.
+    canvas.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        jump();
+    }, { passive: false });
 
-    // Controles de teclado
+    // Controles de teclado.
     window.addEventListener("keydown", event => {
         if (
             !overlay.classList.contains("boot-hidden") &&
@@ -408,7 +667,7 @@
         }
     });
 
-    // Detener el minijuego al desaparecer la pantalla de carga
+    // Detener el minijuego al desaparecer la pantalla de carga.
     const observer = new MutationObserver(() => {
         if (
             document.hidden ||
@@ -418,7 +677,6 @@
                 worker.postMessage({ type: "stop" });
             }
 
-            canvas.remove();
             observer.disconnect();
         }
     });
