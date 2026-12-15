@@ -47,7 +47,12 @@ def initialize_audio():
         return True
 
     try:
-        pygame.mixer.init()
+        pygame.mixer.init(
+            frequency=44100,
+            size=-16,
+            channels=2,
+            buffer=2048
+        )
 
         sounds = {
             "correct": pygame.mixer.Sound(str(AUDIO_DIR / "correct.ogg")),

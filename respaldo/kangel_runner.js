@@ -1,4 +1,3 @@
-
 (() => {
     "use strict";
 
@@ -19,7 +18,7 @@
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
 
-    canvas.setAttribute("aria-label", "KAngel runner");
+    canvas.setAttribute("aria-label", "Reimu Hakurei runner");
 
     canvas.style.cssText = `
         position: fixed;
@@ -29,7 +28,7 @@
         width: 100vw;
         height: 100vh;
         margin: 0;
-        background: rgba(255, 40, 145, 0.08);
+        background: transparent;
         border: 0;
         touch-action: none;
         cursor: pointer;
@@ -40,10 +39,15 @@
     canvas.style.pointerEvents = "auto";
     overlay.insertBefore(canvas, panel);
 
+    // Las imágenes están junto a index.html en build/web.
+    // Se envían como URLs absolutas para que también funcionen dentro del Worker.
+    const backgroundUrl = new URL("background.png", document.baseURI).href;
+    const reimuUrl = new URL("reimu.png", document.baseURI).href;
+    const enemyUrl = new URL("enemy.png", document.baseURI).href;
+
     // Motor compartido: sirve tanto para Worker como para Safari.
-    function runnerEngine(workerMode, mainCanvas, gameWidth, gameHeight, groundY) {
-        // Estas variables deben existir también dentro del Worker. No puede
-        // acceder a las constantes del documento principal.
+    function runnerEngine(workerMode, mainCanvas, gameWidth, gameHeight, groundY,
+                          backgroundSrc, reimuSrc, enemySrc) {
         const WIDTH = gameWidth || 800;
         const HEIGHT = gameHeight || 320;
         const GROUND = groundY || 265;
@@ -65,10 +69,15 @@
         let ctx = null;
         let state = createState();
         let running = false;
+        let backgroundImage = null;
+        let reimuImage = null;
+        let enemyImage = null;
 
         const PLAYER_X = 95;
-        const PLAYER_W = 50;
-        const PLAYER_H = 64;
+        const PLAYER_W = 54;
+        const PLAYER_H = 72;
+        const SPRITE_W = 76;
+        const SPRITE_H = 82;
         const OBSTACLE_W = 30;
         const OBSTACLE_H = 46;
 
@@ -98,65 +107,59 @@
             const x = PLAYER_X;
             const y = state.playerY;
 
-            ctx.save();
-
-            // Cabello
-            ctx.fillStyle = "#29202e";
+            // Sombra bajo Reimu.
+            ctx.fillStyle = "rgba(20, 12, 35, 0.28)";
             ctx.beginPath();
-            ctx.arc(x + 25, y + 18, 23, 0, Math.PI * 2);
+            ctx.ellipse(x + PLAYER_W / 2, GROUND - 2, 25, 5, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Cabeza
-            ctx.fillStyle = "#ffe0df";
-            ctx.beginPath();
-            ctx.arc(x + 25, y + 19, 16, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Ojos
-            ctx.fillStyle = "#ed438f";
-            ctx.fillRect(x + 17, y + 18, 4, 5);
-            ctx.fillRect(x + 29, y + 18, 4, 5);
-
-            // Lazos
-            ctx.fillStyle = "#ff355f";
-            ctx.beginPath();
-            ctx.arc(x + 8, y + 4, 10, 0, Math.PI * 2);
-            ctx.arc(x + 42, y + 4, 10, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Vestido
-            ctx.fillStyle = "#ff477e";
-            ctx.beginPath();
-            ctx.moveTo(x + 12, y + 38);
-            ctx.lineTo(x + 38, y + 38);
-            ctx.lineTo(x + 47, y + 64);
-            ctx.lineTo(x + 3, y + 64);
-            ctx.closePath();
-            ctx.fill();
-
-            // Detalle blanco
-            ctx.fillStyle = "#fff0f5";
-            ctx.fillRect(x + 22, y + 39, 7, 24);
-
-            ctx.restore();
+            // Sprite PNG con transparencia.
+            if (reimuImage) {
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(
+                    reimuImage,
+                    x - 11,
+                    y - 7,
+                    SPRITE_W,
+                    SPRITE_H
+                );
+            }
         }
 
         function drawObstacle(obstacle) {
-            ctx.fillStyle = "#b85bff";
-            ctx.fillRect(
-                obstacle.x,
-                GROUND - OBSTACLE_H,
-                OBSTACLE_W,
-                OBSTACLE_H
-            );
+            // Dibujar el enemigo en lugar del rectángulo morado.
+            // La hitbox conserva las dimensiones originales.
+            if (enemyImage) {
+                const enemyWidth = 58;
+                const enemyHeight = 58;
 
-            ctx.fillStyle = "#f5d4ff";
-            ctx.fillRect(
-                obstacle.x + 8,
-                GROUND - OBSTACLE_H + 10,
-                8,
-                10
-            );
+                ctx.imageSmoothingEnabled = false;
+
+                ctx.drawImage(
+                    enemyImage,
+                    obstacle.x - (enemyWidth - OBSTACLE_W) / 2,
+                    GROUND - enemyHeight,
+                    enemyWidth,
+                    enemyHeight
+                );
+            } else {
+                // Respaldo por si enemy.png no logra cargarse.
+                ctx.fillStyle = "#b85bff";
+                ctx.fillRect(
+                    obstacle.x,
+                    GROUND - OBSTACLE_H,
+                    OBSTACLE_W,
+                    OBSTACLE_H
+                );
+
+                ctx.fillStyle = "#f5d4ff";
+                ctx.fillRect(
+                    obstacle.x + 8,
+                    GROUND - OBSTACLE_H + 10,
+                    8,
+                    10
+                );
+            }
         }
 
         function update(delta) {
@@ -164,7 +167,7 @@
 
             const factor = delta / 16.67;
 
-            // Movimiento de KAngel
+            // Movimiento de Reimu
             state.velocity += 0.55 * factor;
             state.playerY += state.velocity * factor;
 
@@ -207,29 +210,31 @@
         function draw() {
             ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
-            // Fondo
-            ctx.fillStyle = "rgba(255, 40, 145, 0.035)";
-            ctx.fillRect(0, 0, WIDTH, HEIGHT);
+            // Fondo del templo Hakurei.
+            if (backgroundImage) {
+                const scale = Math.max(
+                    WIDTH / backgroundImage.width,
+                    HEIGHT / backgroundImage.height
+                );
 
-            // Estrellas decorativas
-            ctx.fillStyle = "#ff9dce";
+                const drawWidth = backgroundImage.width * scale;
+                const drawHeight = backgroundImage.height * scale;
+                const offsetX = (WIDTH - drawWidth) / 2;
+                const offsetY = (HEIGHT - drawHeight) / 2;
 
-            for (let i = 0; i < 25; i++) {
-                const x = (i * 83 + state.score * 12) % WIDTH;
-                const y = 25 + (i * 37) % 190;
-
-                ctx.fillRect(x, y, 4, 4);
+                ctx.drawImage(
+                    backgroundImage,
+                    offsetX,
+                    offsetY,
+                    drawWidth,
+                    drawHeight
+                );
+            } else {
+                ctx.fillStyle = "#77b9dc";
+                ctx.fillRect(0, 0, WIDTH, HEIGHT);
             }
 
-            // Suelo
-            ctx.strokeStyle = "rgba(255, 100, 180, 0.75)";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(0, GROUND);
-            ctx.lineTo(WIDTH, GROUND);
-            ctx.stroke();
-
-            // Personaje y obstáculos
+            // Personaje y enemigos
             drawPlayer();
 
             for (const obstacle of state.obstacles) {
@@ -304,10 +309,48 @@
             }
         }
 
-        function start(canvasElement) {
-            ctx = canvasElement.getContext("2d");
+        async function loadImage(source) {
+            if (workerMode) {
+                const response = await fetch(source);
 
+                if (!response.ok) {
+                    throw new Error(
+                        `Image load failed: ${source} (${response.status})`
+                    );
+                }
+
+                return await createImageBitmap(await response.blob());
+            }
+
+            return await new Promise((resolve, reject) => {
+                const image = new Image();
+
+                image.onload = () => resolve(image);
+                image.onerror = () => reject(
+                    new Error(`Image load failed: ${source}`)
+                );
+
+                image.src = source;
+            });
+        }
+
+        async function start(canvasElement) {
+            ctx = canvasElement.getContext("2d");
             if (!ctx) return;
+
+            // Cargar las tres imágenes antes de iniciar el primer fotograma.
+            try {
+                [backgroundImage, reimuImage, enemyImage] = await Promise.all([
+                    loadImage(backgroundSrc),
+                    loadImage(reimuSrc),
+                    loadImage(enemySrc)
+                ]);
+            } catch (error) {
+                console.error(
+                    "Touhou Runner: no se pudieron cargar las imágenes.",
+                    error
+                );
+            }
 
             running = true;
             state.lastTime = performance.now();
@@ -346,7 +389,7 @@
     if (canUseWorker) {
         try {
             const workerSource =
-                `(${runnerEngine.toString()})(true, null, ${WIDTH}, ${HEIGHT}, ${GROUND});`;
+                `(${runnerEngine.toString()})(true, null, ${WIDTH}, ${HEIGHT}, ${GROUND}, ${JSON.stringify(backgroundUrl)}, ${JSON.stringify(reimuUrl)}, ${JSON.stringify(enemyUrl)});`;
 
             const blob = new Blob(
                 [workerSource],
@@ -368,7 +411,7 @@
 
         } catch (error) {
             console.warn(
-                "KAngel Runner: Worker no disponible, usando Canvas normal.",
+                "Touhou Runner: Worker no disponible, usando Canvas normal.",
                 error
             );
 
@@ -381,7 +424,16 @@
 
     // Alternativa para Safari antiguo
     if (!worker) {
-        fallbackJump = runnerEngine(false, canvas);
+        fallbackJump = runnerEngine(
+            false,
+            canvas,
+            WIDTH,
+            HEIGHT,
+            GROUND,
+            backgroundUrl,
+            reimuUrl,
+            enemyUrl
+        );
     }
 
     function jump() {
@@ -393,9 +445,10 @@
     }
 
     // Controles táctiles
-    canvas.addEventListener("pointerdown", () => {
-    jump();
-});
+    canvas.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        jump();
+    }, { passive: false });
 
     // Controles de teclado
     window.addEventListener("keydown", event => {
@@ -418,6 +471,7 @@
                 worker.postMessage({ type: "stop" });
             }
 
+            // Retirar el canvas del minijuego para dejar visible el canvas de Pygame.
             canvas.remove();
             observer.disconnect();
         }
