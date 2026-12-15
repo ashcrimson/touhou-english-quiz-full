@@ -1,3 +1,4 @@
+
 <html lang="en-us"><script src="https://pygame-web.github.io/cdn/0.9.3/pythons.js" type=module id="site" data-python="python3.12" data-LINES=42 data-COLUMNS=132 data-os="vtx,snd,gui" async defer>#<!--
 
 print("""
@@ -178,14 +179,13 @@ function show_infobox() {
 
 </script>
 
-    <title>touhou_english_quiz</title>
+    <title>Touhou English Quiz</title>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="viewport" content="height=device-height, initial-scale=1.0">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes"/>
-
 
     <link rel="icon" type="image/png" href="favicon.png" sizes="16x16">
 
@@ -205,30 +205,35 @@ function show_infobox() {
         }
 
         #infobox {
-            position: fixed; /* center relative to viewport */
+            position: fixed;
             background: green;
             color: blue;
             font-weight: bold;
             padding: 12px 24px;
- /*           display: none; */
             z-index: 999999;
         }
-        div.emscripten { text-align: center; }
-        div.emscripten_border { border: 1px solid black; }
-        div.thick_border { border: 4px solid black; }
 
-        /* the canvas *must not* have any border or padding, or mouse coords will be wrong */
-        /* average size of droid screen 470dp x 320dp  */
+        div.emscripten {
+            text-align: center;
+        }
+
+        div.emscripten_border {
+            border: 1px solid black;
+        }
+
+        div.thick_border {
+            border: 4px solid black;
+        }
+
+        /* The canvas must not have a border or padding. */
         canvas.emscripten {
             border: 0px none;
             background-color: transparent;
             width: 100%;
             height: 100%;
             z-index: 5;
-
             padding: 0;
             margin: 0 auto;
-
             position: absolute;
             top: 0;
             bottom: 0;
@@ -239,18 +244,18 @@ function show_infobox() {
         body {
             font-family: arial;
             margin: 0;
-            padding: none;
-            background-color:powderblue;
+            padding: 0;
+            background-color: powderblue;
         }
 
-        .topright{
-           position:absolute;
-           top:0px;
-           right:0px;
+        .topright {
+            position: absolute;
+            top: 0px;
+            right: 0px;
         }
 
         .bottomright {
-            position:absolute;
+            position: absolute;
             top: 40%;
             right: 0px;
         }
@@ -261,27 +266,268 @@ function show_infobox() {
             justify-content: center;
         }
 
-        .trinfo{
-           position: relative;
-           right: 0px;
-           border: 1px solid black;
+        .trinfo {
+            position: relative;
+            right: 0px;
+            border: 1px solid black;
         }
 
-        .framed{
-           position: relative;
-           top: 150px;
-           right: 10px;
-           border: 1px solid black;
+        .framed {
+            position: relative;
+            top: 150px;
+            right: 10px;
+            border: 1px solid black;
+        }
+
+        /* Boot screen */
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #09060d !important;
+            color: #f7eaf2;
+            font-family: "Courier New", monospace;
+        }
+
+        #transfer {
+            display: none !important;
+        }
+
+        #infobox {
+            position: fixed !important;
+            left: -10000px !important;
+            top: -10000px !important;
+            width: 1px !important;
+            height: 1px !important;
+            overflow: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        #boot-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+            background:
+                radial-gradient(
+                    ellipse at 50% 42%,
+                    rgba(104,15,75,.25),
+                    transparent 58%
+                ),
+                linear-gradient(
+                    145deg,
+                    #100914 0%,
+                    #08060b 55%,
+                    #160817 100%
+                );
+            color: #ffeaf5;
+            pointer-events: none;
+            transition: opacity .65s ease, visibility .65s ease;
+        }
+
+        #boot-overlay.boot-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        #boot-panel {
+            width: min(560px, 100%);
+            text-align: center;
+            position: relative;
+            padding: 34px 26px 28px;
+            border: 1px solid rgba(255,65,163,.48);
+            background: rgba(12,8,17,.84);
+            box-shadow:
+                0 0 22px rgba(255,35,145,.12),
+                inset 0 0 32px rgba(255,35,145,.045);
+        }
+
+        #boot-panel:before,
+        #boot-panel:after {
+            content: "";
+            position: absolute;
+            width: 34px;
+            height: 3px;
+            background: #ff3d9d;
+            box-shadow: 0 0 12px #ff3d9d;
+        }
+
+        #boot-panel:before {
+            top: -2px;
+            left: 18px;
+        }
+
+        #boot-panel:after {
+            bottom: -2px;
+            right: 18px;
+        }
+
+        .boot-kicker {
+            color: #b98ba8;
+            font-size: 11px;
+            letter-spacing: .34em;
+            margin-bottom: 16px;
+        }
+
+        #boot-title {
+            margin: 0;
+            color: #ff4da8;
+            font-family: "Courier New", monospace;
+            font-size: clamp(30px, 7vw, 54px);
+            font-weight: 900;
+            letter-spacing: .035em;
+            line-height: 1;
+            text-shadow:
+                0 0 5px rgba(255,75,168,.95),
+                0 0 18px rgba(255,40,145,.55);
+            animation: boot-flicker 4s infinite;
+        }
+
+        .boot-subtitle {
+            margin-top: 12px;
+            color: #f6c8df;
+            font-size: 11px;
+            letter-spacing: .2em;
+        }
+
+        .boot-divider {
+            height: 1px;
+            margin: 28px 0 22px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                #a72d72,
+                #ff4da8,
+                #a72d72,
+                transparent
+            );
+        }
+
+        .boot-status-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: #f58abd;
+            font-size: 11px;
+            letter-spacing: .12em;
+            text-align: left;
+        }
+
+        #boot-status {
+            color: #f7d8e8;
+            overflow-wrap: anywhere;
+        }
+
+        #boot-state {
+            color: #ff4da8;
+            white-space: nowrap;
+        }
+
+        #boot-progress-track {
+            height: 9px;
+            margin-top: 13px;
+            padding: 2px;
+            border: 1px solid rgba(255,77,168,.55);
+            background: #160c18;
+            box-shadow: inset 0 0 8px rgba(0,0,0,.8);
+        }
+
+        #boot-progress {
+            width: 34%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                #a91b68,
+                #ff4da8,
+                #ffd1e8
+            );
+            box-shadow: 0 0 10px rgba(255,77,168,.8);
+            animation: boot-loading 2.1s ease-in-out infinite;
+        }
+
+        .boot-footer {
+            margin-top: 22px;
+            color: #80677b;
+            font-size: 10px;
+            letter-spacing: .12em;
+        }
+
+        .boot-heart {
+            color: #ff4da8;
+            animation: boot-pulse 1.3s ease-in-out infinite;
+        }
+
+        @keyframes boot-loading {
+            0% {
+                width: 12%;
+                transform: translateX(0);
+            }
+
+            50% {
+                width: 72%;
+                transform: translateX(25%);
+            }
+
+            100% {
+                width: 12%;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes boot-flicker {
+            0%, 94%, 96%, 100% {
+                opacity: 1;
+            }
+
+            95% {
+                opacity: .72;
+            }
+
+            97% {
+                opacity: .88;
+            }
+        }
+
+        @keyframes boot-pulse {
+            0%, 100% {
+                opacity: .55;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        @media(max-width: 480px) {
+            #boot-panel {
+                padding: 28px 18px 24px;
+            }
+
+            .boot-kicker {
+                letter-spacing: .2em;
+            }
+
+            .boot-status-row {
+                font-size: 10px;
+            }
         }
     </style>
 
     <script>
-/*
+        /*
         if (navigator.serviceWorker)
-            navigator.serviceWorker.register("https://pygame-web.github.io/cdn/0.9.3/pygbag0.9.3.js")
+            navigator.serviceWorker.register(
+                "https://pygame-web.github.io/cdn/0.9.3/pygbag0.9.3.js"
+            )
         else
             console.warn("Service workers not supported")
-*/
+        */
     </script>
 
     <script src="https://pygame-web.github.io/cdn/0.9.3//browserfs.min.js"></script>
@@ -291,32 +537,64 @@ function show_infobox() {
 <body>
 
     <div id="transfer" align=center>
-<!--        <div class="spinner" id='spinner'></div> -->
         <div class="emscripten" id="status">Downloading...</div>
         <div class="emscripten">
             <progress value="0" max="100" id="progress"></progress>
         </div>
     </div>
 
-
-
-    <canvas class="emscripten" id="canvas"
-width="1px"
-height="1px"
-    oncontextmenu="event.preventDefault()" tabindex=1>
+    <canvas
+        class="emscripten"
+        id="canvas"
+        width="1px"
+        height="1px"
+        oncontextmenu="event.preventDefault()"
+        tabindex=1>
     </canvas>
 
-    <canvas class="emscripten" id="canvas3d"
-width="1280px"
-height="720px"
-    oncontextmenu="event.preventDefault()" tabindex=1 hidden>
+    <canvas
+        class="emscripten"
+        id="canvas3d"
+        width="1280px"
+        height="720px"
+        oncontextmenu="event.preventDefault()"
+        tabindex=1
+        hidden>
     </canvas>
 
     <div id="infobox">Loading, please wait ...</div>
 
+    <!-- Boot screen -->
+    <div id="boot-overlay" aria-live="polite">
+        <div id="boot-panel">
+            <div class="boot-kicker">SYSTEM BOOT // WEB EDITION</div>
+
+            <h1 id="boot-title">TOUHOU ENGLISH QUIZ</h1>
+
+            <div class="boot-subtitle">READY TO LEARN ENGLISH?</div>
+
+            <div class="boot-divider"></div>
+
+            <div class="boot-status-row">
+                <span id="boot-status">INITIALIZING GAME...</span>
+                <span id="boot-state">LOADING</span>
+            </div>
+
+            <div id="boot-progress-track">
+                <div id="boot-progress"></div>
+            </div>
+
+            <div class="boot-footer">
+                <span class="boot-heart">♥</span>
+                PLEASE WAIT — THE GAME IS LOADING
+                <span class="boot-heart">♥</span>
+            </div>
+        </div>
+    </div>
+
     <div id=html></div>
 
-    <div id=crt  class=bottomright >
+    <div id=crt class=bottomright>
 
         <div id="system" hidden>
             <div class="button-container">
@@ -330,24 +608,27 @@ height="720px"
                 <div id=load_min>min</div>
                 <div id=load_avg>avg</div>
                 <div id=load_max>max</div>
-              <button id="load_rst" disabled>RESET</button>
+                <button id="load_rst" disabled>RESET</button>
             </div>
 
             <div id="level">(battery level unknown)</div>
             <div id="stateBattery">(charging state unknown)</div>
-
         </div>
 
         <div id=box class="emscripten_border" hidden=true>
 
             <div id="info" class="trinfo"></div>
 
-            <iframe id="iframe" class="framed" name="iframe"
-width="470px" height="90%"
-allowtransparency="true"
-style="z-index: 10;"
-style="background: #FFFFFF;"
-frameborder="1"
+            <iframe
+                id="iframe"
+                class="framed"
+                name="iframe"
+                width="470px"
+                height="90%"
+                allowtransparency="true"
+                style="z-index: 10;"
+                style="background: #FFFFFF;"
+                frameborder="1"
                 allowfullscreen="true"
                 webkitallowfullscreen="true"
                 msallowfullscreen="true"
@@ -358,9 +639,7 @@ frameborder="1"
                 scrolling="yes">
             </iframe>
         </div>
-
     </div>
-
 
     <div id="dlg" hidden>
         <input type="file" id="dlg_multifile" multiple accept="image/*">
@@ -373,66 +652,108 @@ frameborder="1"
 
     <script type="application/javascript">
 
-    globalThis.__canvas_resized = (self, ecw, ech) => {
-        console.warn("TODO: panda3d canvas monitor", self, ecw, ech)
-    }
+        globalThis.__canvas_resized = (self, ecw, ech) => {
+            console.warn("TODO: panda3d canvas monitor", self, ecw, ech)
+        }
 
-    async function custom_onload(debug_hidden) {
-        // this is called before anything python is loaded
-        // make your js customization here
-        console.log(__FILE__, "custom_onload")
+        async function custom_onload(debug_hidden) {
+            // this is called before anything python is loaded
+            // make your js customization here
+            console.log(__FILE__, "custom_onload")
 
-        pyconsole.hidden = debug_hidden
-        system.hidden = debug_hidden
-        transfer.hidden = debug_hidden
-        info.hidden = debug_hidden
-        box.hidden =  debug_hidden
+            pyconsole.hidden = debug_hidden
+            system.hidden = debug_hidden
+            transfer.hidden = debug_hidden
+            info.hidden = debug_hidden
+            box.hidden = debug_hidden
 
-        show_infobox()
-    }
+            show_infobox()
+        }
 
-    function custom_prerun(){
-        // no python main and no (MEMFS + VFS) yet.
-        console.log(__FILE__, "custom_prerun")
+        function custom_prerun() {
+            // no python main and no (MEMFS + VFS) yet.
+            console.log(__FILE__, "custom_prerun")
+        }
 
-    }
+        function custom_postrun() {
+            // python main and no VFS filesystem yet.
+            console.log(__FILE__, "custom_postrun")
+        }
 
-    function custom_postrun(){
-        // python main and no VFS filesystem yet.
-        console.log(__FILE__, "custom_postrun")
+        function debug() {
+            // allow to gain access to dev tools from js console
+            python.config.debug = true
+            custom_onload(false)
+            Module.PyRun_SimpleString("shell.uptime()")
+            window_resize()
+        }
 
-    }
+        function info_inline(data) {
+            document.getElementById("info").innerHTML = data
+        }
 
-    function debug() {
-        // allow to gain access to dev tools from js console
-        // but only on desktop. difficult to reach when in iframe
-        python.config.debug = true
-        custom_onload(false)
-        Module.PyRun_SimpleString("shell.uptime()")
-        window_resize()
-    }
+        function info_online(url) {
+            fetch(url)
+                .then((response) => response.text())
+                .then((html) => {
+                    info_inline(html);
+                })
+                .catch((error) => {
+                    console.warn(error);
+                });
+        }
 
-    function info_inline(data){
-        document.getElementById("info").innerHTML = data
-    }
-
-    function info_online(url) {
-        // display info about current APK
-        fetch( url /*, options */)
-            .then((response) => response.text())
-            .then((html) => {
-                info_inline(html);
-        })
-        .catch((error) => {
-            console.warn(error);
-        });
-    }
-
-    function frame_online(url) {
-        window.frames["iframe"].location = url;
-    }
+        function frame_online(url) {
+            window.frames["iframe"].location = url;
+        }
 
     </script>
+
+    <!-- Update boot status from Pygbag's infobox -->
+    <script>
+        (function() {
+            const overlay = document.getElementById("boot-overlay");
+            const status = document.getElementById("boot-status");
+            const state = document.getElementById("boot-state");
+            const info = document.getElementById("infobox");
+
+            if (!overlay || !info || !status || !state) return;
+
+            function syncBootStatus() {
+                const message = (info.textContent || "").trim();
+
+                if (message) {
+                    status.textContent = message.toUpperCase();
+
+                    state.textContent =
+                        message.toLowerCase().includes("ready")
+                        ? "WAITING"
+                        : "LOADING";
+                }
+
+                if (info.style.display === "none") {
+                    overlay.classList.add("boot-hidden");
+
+                    window.setTimeout(() => {
+                        overlay.style.display = "none";
+                    }, 750);
+                }
+            }
+
+            new MutationObserver(syncBootStatus).observe(info, {
+                childList: true,
+                characterData: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ["style"]
+            });
+
+            syncBootStatus();
+        })();
+    </script>
+
+    <!-- KAngel waiting minigame -->
+    <script src="kangel_runner.js"></script>
 
 </body>
 </html>
