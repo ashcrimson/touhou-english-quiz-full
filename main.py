@@ -50,17 +50,21 @@ game = None
 # COLORS AND FONTS
 # --------------------------------------------------
 
-BACKGROUND = (18, 13, 35)
-PANEL = (35, 23, 61)
+BACKGROUND = (20, 17, 35)
+BACKGROUND_LIGHT = (39, 29, 52)
 
-PINK = (255, 125, 190)
-CYAN = (120, 220, 255)
+WHITE = (250, 240, 225)
+CREAM = (235, 218, 190)
 
-WHITE = (245, 240, 255)
-GRAY = (180, 170, 195)
+RED = (205, 55, 65)
+RED_LIGHT = (245, 105, 110)
+RED_DARK = (115, 35, 48)
 
-GREEN = (120, 230, 160)
-YELLOW = (255, 220, 80)
+GOLD = (220, 180, 105)
+GRAY = (170, 160, 170)
+
+GREEN = (120, 210, 155)
+CYAN = (120, 200, 220)
 
 title_font = pygame.font.Font(
     str(FONT_PATH), 38
@@ -72,6 +76,14 @@ info_font = pygame.font.Font(
 
 small_font = pygame.font.Font(
     str(FONT_PATH), 17
+)
+
+section_font = pygame.font.Font(
+    str(FONT_PATH), 19
+)
+
+tiny_font = pygame.font.Font(
+    str(FONT_PATH), 13
 )
 
 
@@ -174,14 +186,14 @@ def draw_panel():
 
     pygame.draw.rect(
         screen,
-        PANEL,
+        (35, 23, 61),
         panel_rect,
         border_radius=22
     )
 
     pygame.draw.rect(
         screen,
-        PINK,
+        (255, 125, 190),
         panel_rect,
         width=2,
         border_radius=22
@@ -194,63 +206,300 @@ def draw_panel():
 
 def draw_help():
 
-    draw_panel()
+    screen.fill(BACKGROUND)
+
+    # --------------------------------------------------
+    # BACKGROUND DECORATION
+    # --------------------------------------------------
+
+    # Right-side subtle shading
+
+    right_panel = pygame.Surface(
+        (SCREEN_WIDTH // 2, SCREEN_HEIGHT),
+        pygame.SRCALPHA
+    )
+
+    right_panel.fill((55, 32, 52, 65))
+
+    screen.blit(
+        right_panel,
+        (SCREEN_WIDTH // 2, 0)
+    )
+
+    # Vertical ornamental lines
+
+    pygame.draw.line(
+        screen,
+        RED_DARK,
+        (55, 45),
+        (55, SCREEN_HEIGHT - 45),
+        2
+    )
+
+    pygame.draw.line(
+        screen,
+        GOLD,
+        (61, 45),
+        (61, SCREEN_HEIGHT - 45),
+        1
+    )
+
+    pygame.draw.line(
+        screen,
+        RED_DARK,
+        (SCREEN_WIDTH - 55, 45),
+        (SCREEN_WIDTH - 55, SCREEN_HEIGHT - 45),
+        2
+    )
+
+    # Decorative sun
+
+    pygame.draw.circle(
+        screen,
+        (65, 31, 45),
+        (650, 165),
+        90
+    )
+
+    pygame.draw.circle(
+        screen,
+        (100, 43, 53),
+        (650, 165),
+        80,
+        2
+    )
+
+    # Decorative dots
+
+    decorations = [
+        (105, 85, 3),
+        (700, 85, 3),
+        (120, 500, 2),
+        (680, 500, 2),
+        (200, 550, 2),
+        (600, 550, 2)
+    ]
+
+    for x, y, radius in decorations:
+
+        pygame.draw.circle(
+            screen,
+            GOLD,
+            (x, y),
+            radius
+        )
+
+    # --------------------------------------------------
+    # HEADER
+    # --------------------------------------------------
+
+    heading = tiny_font.render(
+        "幻想郷  •  GENSOKYO",
+        True,
+        GOLD
+    )
+
+    screen.blit(
+        heading,
+        heading.get_rect(
+            center=(SCREEN_WIDTH // 2, 55)
+        )
+    )
 
     title = title_font.render(
         "HOW TO PLAY",
         True,
-        PINK
+        WHITE
     )
 
     screen.blit(
         title,
         title.get_rect(
-            center=(SCREEN_WIDTH // 2, 100)
+            center=(SCREEN_WIDTH // 2, 105)
         )
     )
 
-    instructions = [
-        "Welcome to Touhou English Quiz!",
-        "",
-        "1. Answer 10 questions in each game.",
-        "2. You have 15 seconds per question.",
-        "3. Answer quickly to earn bonus points.",
-        "4. Build combos to increase your multiplier.",
-        "5. Wrong answers break your combo.",
-        "6. Try to get the highest score!",
-        "",
-        "Good luck!"
+    pygame.draw.line(
+        screen,
+        GOLD,
+        (280, 140),
+        (520, 140),
+        2
+    )
+
+    pygame.draw.circle(
+        screen,
+        RED_LIGHT,
+        (SCREEN_WIDTH // 2, 140),
+        4
+    )
+
+    # --------------------------------------------------
+    # INSTRUCTIONS
+    # --------------------------------------------------
+
+    # Section 1: Game rules
+
+    section_title = section_font.render(
+        "GAME RULES",
+        True,
+        RED_LIGHT
+    )
+
+    screen.blit(
+        section_title,
+        (115, 185)
+    )
+
+    rules = [
+        "Answer 10 questions in each game.",
+        "You have 15 seconds per question.",
+        "Questions become harder as you progress.",
+        "Answer quickly to earn bonus points."
     ]
 
-    y = 175
+    y = 220
 
-    for line in instructions:
+    for line in rules:
+
+        marker = pygame.draw.circle(
+            screen,
+            GOLD,
+            (125, y + 9),
+            3
+        )
 
         text = small_font.render(
             line,
             True,
-            WHITE
+            CREAM
         )
 
         screen.blit(
             text,
-            text.get_rect(
-                center=(SCREEN_WIDTH // 2, y)
+            (145, y)
+        )
+
+        y += 32
+
+    # Horizontal separator
+
+    pygame.draw.line(
+        screen,
+        RED_DARK,
+        (115, 355),
+        (685, 355),
+        1
+    )
+
+    # Section 2: Scoring
+
+    scoring_title = section_font.render(
+        "SCORING & COMBOS",
+        True,
+        RED_LIGHT
+    )
+
+    screen.blit(
+        scoring_title,
+        (115, 375)
+    )
+
+    scoring_rules = [
+        "Correct answers earn points.",
+        "Build combos to increase your score multiplier.",
+        "Wrong answers and timeouts break your combo."
+    ]
+
+    y = 410
+
+    for line in scoring_rules:
+
+        pygame.draw.circle(
+            screen,
+            GOLD,
+            (125, y + 9),
+            3
+        )
+
+        text = small_font.render(
+            line,
+            True,
+            CREAM
+        )
+
+        screen.blit(
+            text,
+            (145, y)
+        )
+
+        y += 28
+
+    # --------------------------------------------------
+    # CONTROLS
+    # --------------------------------------------------
+
+    controls = [
+        ("MOUSE CLICK", "Select an answer"),
+        ("SPACE / ENTER", "Next question"),
+        ("ESC", "Return to main menu")
+    ]
+
+    start_x = 125
+    control_y = 510
+
+    for i, (key, description) in enumerate(controls):
+
+        x = start_x + i * 205
+
+        key_text = tiny_font.render(
+            key,
+            True,
+            GOLD
+        )
+
+        description_text = tiny_font.render(
+            description,
+            True,
+            GRAY
+        )
+
+        screen.blit(
+            key_text,
+            key_text.get_rect(
+                center=(x + 75, control_y)
             )
         )
 
-        y += 34
+        screen.blit(
+            description_text,
+            description_text.get_rect(
+                center=(x + 75, control_y + 22)
+            )
+        )
+
+    # --------------------------------------------------
+    # FOOTER
+    # --------------------------------------------------
+
+    pygame.draw.line(
+        screen,
+        RED_DARK,
+        (115, 555),
+        (685, 555),
+        1
+    )
 
     back_text = small_font.render(
-        "Press ESC to return to menu",
+        "PRESS ESC TO RETURN",
         True,
-        CYAN
+        RED_LIGHT
     )
 
     screen.blit(
         back_text,
         back_text.get_rect(
-            center=(SCREEN_WIDTH // 2, 535)
+            center=(SCREEN_WIDTH // 2, 575)
         )
     )
 

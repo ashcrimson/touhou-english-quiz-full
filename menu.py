@@ -1,27 +1,84 @@
 
 import pygame
+import math
 from pathlib import Path
 
 
 class Menu:
+
     def __init__(self):
 
-        # Colores
-        self.background = (18, 13, 35)
-        self.panel_color = (35, 23, 61)
-        self.pink = (255, 125, 190)
-        self.cyan = (120, 220, 255)
-        self.white = (245, 240, 255)
-        self.gray = (170, 160, 190)
+        # --------------------------------------------------
+        # COLORS
+        # --------------------------------------------------
 
-        # Fuentes
-        self.title_font = pygame.font.SysFont("arial", 42, bold=True)
-        self.subtitle_font = pygame.font.SysFont("arial", 19)
-        self.button_font = pygame.font.SysFont("arial", 23, bold=True)
+        self.background = (20, 17, 35)
+        self.background_light = (39, 29, 52)
 
-        # Cargar a Reimu
+        self.white = (250, 240, 225)
+        self.cream = (235, 218, 190)
+
+        self.red = (205, 55, 65)
+        self.red_light = (245, 105, 110)
+        self.red_dark = (115, 35, 48)
+
+        self.gold = (220, 180, 105)
+        self.gray = (170, 160, 170)
+
+        # --------------------------------------------------
+        # FONTS
+        # --------------------------------------------------
+
+        base_dir = Path(__file__).parent
+
+        font_path = (
+            base_dir
+            / "assets"
+            / "fonts"
+            / "NotoSansCJKjp-Regular.otf"
+        )
+
+        try:
+            self.title_font = pygame.font.Font(
+                str(font_path), 39
+            )
+
+            self.subtitle_font = pygame.font.Font(
+                str(font_path), 17
+            )
+
+            self.menu_font = pygame.font.Font(
+                str(font_path), 27
+            )
+
+            self.small_font = pygame.font.Font(
+                str(font_path), 13
+            )
+
+        except (pygame.error, FileNotFoundError):
+
+            self.title_font = pygame.font.SysFont(
+                "arial", 39, bold=True
+            )
+
+            self.subtitle_font = pygame.font.SysFont(
+                "arial", 17
+            )
+
+            self.menu_font = pygame.font.SysFont(
+                "arial", 27, bold=True
+            )
+
+            self.small_font = pygame.font.SysFont(
+                "arial", 13
+            )
+
+        # --------------------------------------------------
+        # REIMU
+        # --------------------------------------------------
+
         image_path = (
-            Path(__file__).parent
+            base_dir
             / "assets"
             / "images"
             / "characters"
@@ -29,9 +86,11 @@ class Menu:
         )
 
         try:
-            image = pygame.image.load(str(image_path)).convert_alpha()
 
-            # Ajustar imagen sin deformarla
+            image = pygame.image.load(
+                str(image_path)
+            ).convert_alpha()
+
             max_width = 390
             max_height = 550
 
@@ -45,26 +104,43 @@ class Menu:
                 int(image.get_height() * scale)
             )
 
-            self.reimu = pygame.transform.smoothscale(image, new_size)
+            self.reimu = pygame.transform.smoothscale(
+                image,
+                new_size
+            )
 
         except (pygame.error, FileNotFoundError) as error:
-            print(f"No se pudo cargar la imagen de Reimu: {error}")
+
+            print(
+                f"Could not load Reimu image: {error}"
+            )
+
             self.reimu = None
 
-        # Botones
-        self.buttons = []
-        button_labels = ["START", "HOW TO PLAY", "QUIT"]
+        # --------------------------------------------------
+        # MENU OPTIONS
+        # --------------------------------------------------
 
-        button_x = 475
-        button_y = 310
-        button_width = 270
-        button_height = 58
-        spacing = 18
+        self.buttons = []
+
+        button_labels = [
+            "START",
+            "HOW TO PLAY",
+            "QUIT"
+        ]
+
+        button_x = 430
+        button_width = 340
+        button_height = 55
+
+        start_y = 335
+        spacing = 64
 
         for i, label in enumerate(button_labels):
+
             rect = pygame.Rect(
                 button_x,
-                button_y + i * (button_height + spacing),
+                start_y + i * spacing,
                 button_width,
                 button_height
             )
@@ -74,122 +150,345 @@ class Menu:
                 "label": label
             })
 
+        self.screen = None
+        self.width = 800
+        self.height = 600
+
+    # --------------------------------------------------
+    # BACKGROUND
+    # --------------------------------------------------
+
     def draw_background(self):
+
         self.screen.fill(self.background)
 
-        # Decoración del fondo
-        for x, y, radius in [
-            (70, 70, 3),
-            (420, 80, 2),
-            (750, 120, 3),
-            (390, 520, 2),
-            (740, 500, 4),
-            (60, 480, 2)
-        ]:
+        # Subtle right-side background
+
+        right_panel = pygame.Surface(
+            (self.width // 2, self.height),
+            pygame.SRCALPHA
+        )
+
+        right_panel.fill((55, 32, 52, 65))
+
+        self.screen.blit(
+            right_panel,
+            (self.width // 2, 0)
+        )
+
+        # Decorative vertical divider
+
+        pygame.draw.line(
+            self.screen,
+            self.red_dark,
+            (410, 45),
+            (410, self.height - 45),
+            2
+        )
+
+        pygame.draw.line(
+            self.screen,
+            self.gold,
+            (416, 45),
+            (416, self.height - 45),
+            1
+        )
+
+        # Sun decoration
+
+        pygame.draw.circle(
+            self.screen,
+            (75, 34, 48),
+            (635, 170),
+            112
+        )
+
+        pygame.draw.circle(
+            self.screen,
+            (105, 43, 53),
+            (635, 170),
+            96,
+            2
+        )
+
+        # Small decorative dots
+
+        decorations = [
+            (445, 75, 3),
+            (760, 85, 2),
+            (745, 275, 3),
+            (455, 535, 2),
+            (755, 530, 3),
+            (650, 570, 2)
+        ]
+
+        for x, y, radius in decorations:
+
             pygame.draw.circle(
-                self.screen, self.cyan, (x, y), radius
+                self.screen,
+                self.gold,
+                (x, y),
+                radius
             )
 
-        # Panel derecho
-        panel = pygame.Rect(440, 35, 335, 530)
+        # Bottom decorative line
 
-        pygame.draw.rect(
+        pygame.draw.line(
             self.screen,
-            self.panel_color,
-            panel,
-            border_radius=22
+            self.red_dark,
+            (455, 565),
+            (760, 565),
+            1
         )
 
-        pygame.draw.rect(
-            self.screen,
-            self.pink,
-            panel,
-            width=2,
-            border_radius=22
-        )
+    # --------------------------------------------------
+    # CHARACTER
+    # --------------------------------------------------
 
     def draw_character(self):
-        if self.reimu:
-            x = 25
-            y = (self.height - self.reimu.get_height()) // 2
 
-            self.screen.blit(self.reimu, (x, y))
+        if self.reimu:
+
+            x = 15
+
+            y = (
+                self.height
+                - self.reimu.get_height()
+            ) // 2
+
+            self.screen.blit(
+                self.reimu,
+                (x, y)
+            )
+
+    # --------------------------------------------------
+    # TITLE
+    # --------------------------------------------------
 
     def draw_title(self):
-        title = self.title_font.render(
-            "TOUHOU", True, self.white
+
+        center_x = 610
+
+        # Japanese-style small heading
+
+        heading = self.small_font.render(
+            "幻想郷  •  GENSOKYO",
+            True,
+            self.gold
         )
 
-        subtitle = self.title_font.render(
-            "ENGLISH QUIZ", True, self.pink
+        self.screen.blit(
+            heading,
+            heading.get_rect(
+                center=(center_x, 65)
+            )
         )
 
-        self.screen.blit(title, (470, 95))
-        self.screen.blit(subtitle, (470, 145))
+        # Main title
+
+        title_1 = self.title_font.render(
+            "TOUHOU",
+            True,
+            self.white
+        )
+
+        title_2 = self.title_font.render(
+            "ENGLISH QUIZ",
+            True,
+            self.red_light
+        )
+
+        self.screen.blit(
+            title_1,
+            title_1.get_rect(
+                center=(center_x, 125)
+            )
+        )
+
+        self.screen.blit(
+            title_2,
+            title_2.get_rect(
+                center=(center_x, 175)
+            )
+        )
+
+        # Decorative underline
+
+        pygame.draw.line(
+            self.screen,
+            self.gold,
+            (485, 220),
+            (735, 220),
+            2
+        )
+
+        pygame.draw.circle(
+            self.screen,
+            self.red_light,
+            (610, 220),
+            4
+        )
+
+        # Description
 
         description = self.subtitle_font.render(
-            "Test your English skills!", True, self.gray
+            "Test your English skills!",
+            True,
+            self.cream
         )
 
-        self.screen.blit(description, (475, 215))
+        self.screen.blit(
+            description,
+            description.get_rect(
+                center=(center_x, 255)
+            )
+        )
+
+    # --------------------------------------------------
+    # MENU OPTIONS
+    # --------------------------------------------------
 
     def draw_buttons(self):
+
         mouse_pos = pygame.mouse.get_pos()
 
         for button in self.buttons:
+
             rect = button["rect"]
-            hovered = rect.collidepoint(mouse_pos)
+            label = button["label"]
 
-            color = (75, 48, 105) if hovered else (51, 36, 78)
-            border_color = self.cyan if hovered else self.pink
-
-            pygame.draw.rect(
-                self.screen,
-                color,
-                rect,
-                border_radius=12
+            hovered = rect.collidepoint(
+                mouse_pos
             )
 
-            pygame.draw.rect(
-                self.screen,
-                border_color,
-                rect,
-                width=2,
-                border_radius=12
-            )
+            if hovered:
 
-            text = self.button_font.render(
-                button["label"],
+                color = self.red_light
+                marker_x = rect.left + 25
+
+                # Selection marker
+
+                pygame.draw.polygon(
+                    self.screen,
+                    self.gold,
+                    [
+                        (marker_x, rect.centery),
+                        (marker_x - 9, rect.centery - 7),
+                        (marker_x - 9, rect.centery + 7)
+                    ]
+                )
+
+            else:
+
+                color = self.cream
+
+            text = self.menu_font.render(
+                label,
                 True,
-                self.white
+                color
             )
 
-            text_rect = text.get_rect(center=rect.center)
-            self.screen.blit(text, text_rect)
+            text_rect = text.get_rect(
+                center=rect.center
+            )
+
+            self.screen.blit(
+                text,
+                text_rect
+            )
+
+            # Small underline on hover
+
+            if hovered:
+
+                underline_width = min(
+                    text.get_width(),
+                    190
+                )
+
+                pygame.draw.line(
+                    self.screen,
+                    self.red_light,
+                    (
+                        rect.centerx - underline_width // 2,
+                        rect.bottom - 5
+                    ),
+                    (
+                        rect.centerx + underline_width // 2,
+                        rect.bottom - 5
+                    ),
+                    2
+                )
+
+    # --------------------------------------------------
+    # FOOTER
+    # --------------------------------------------------
+
+    def draw_footer(self):
+
+        footer = self.small_font.render(
+            "TOUHOU PROJECT  |  ENGLISH LEARNING",
+            True,
+            self.gray
+        )
+
+        self.screen.blit(
+            footer,
+            footer.get_rect(
+                center=(610, 550)
+            )
+        )
+
+    # --------------------------------------------------
+    # MAIN DRAW
+    # --------------------------------------------------
 
     def draw(self, screen):
+
         self.screen = screen
+
+        self.width = screen.get_width()
         self.height = screen.get_height()
 
         self.draw_background()
         self.draw_character()
         self.draw_title()
         self.draw_buttons()
+        self.draw_footer()
+
+    # --------------------------------------------------
+    # INPUT
+    # --------------------------------------------------
 
     def handle_event(self, event):
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+
+        if (
+            event.type == pygame.MOUSEBUTTONDOWN
+            and event.button == 1
+        ):
+
             for button in self.buttons:
-                if button["rect"].collidepoint(event.pos):
-                    if button["label"] == "START":
+
+                if button["rect"].collidepoint(
+                    event.pos
+                ):
+
+                    label = button["label"]
+
+                    if label == "START":
                         return "play"
-                    elif button["label"] == "HOW TO PLAY":
+
+                    elif label == "HOW TO PLAY":
                         return "help"
-                    elif button["label"] == "QUIT":
+
+                    elif label == "QUIT":
                         return "quit"
 
         return None
 
+    # --------------------------------------------------
+    # UPDATE
+    # --------------------------------------------------
+
     def update(self):
         pass
-
-        return None
