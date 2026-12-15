@@ -43,12 +43,11 @@
     // Se envían como URLs absolutas para que también funcionen dentro del Worker.
     const backgroundUrl = new URL("background.png", document.baseURI).href;
     const reimuUrl = new URL("reimu.png", document.baseURI).href;
+    const enemyUrl = new URL("enemy.png", document.baseURI).href;
 
     // Motor compartido: sirve tanto para Worker como para Safari.
     function runnerEngine(workerMode, mainCanvas, gameWidth, gameHeight, groundY,
-                          backgroundSrc, reimuSrc) {
-        // Estas variables deben existir también dentro del Worker. No puede
-        // acceder a las constantes del documento principal.
+                          backgroundSrc, reimuSrc, enemySrc) {
         const WIDTH = gameWidth || 800;
         const HEIGHT = gameHeight || 320;
         const GROUND = groundY || 265;
@@ -72,6 +71,7 @@
         let running = false;
         let backgroundImage = null;
         let reimuImage = null;
+        let enemyImage = null;
 
         const PLAYER_X = 95;
         const PLAYER_W = 54;
@@ -127,21 +127,39 @@
         }
 
         function drawObstacle(obstacle) {
-            ctx.fillStyle = "#b85bff";
-            ctx.fillRect(
-                obstacle.x,
-                GROUND - OBSTACLE_H,
-                OBSTACLE_W,
-                OBSTACLE_H
-            );
+            // Dibujar el enemigo en lugar del rectángulo morado.
+            // La hitbox conserva las dimensiones originales.
+            if (enemyImage) {
+                const enemyWidth = 58;
+                const enemyHeight = 58;
 
-            ctx.fillStyle = "#f5d4ff";
-            ctx.fillRect(
-                obstacle.x + 8,
-                GROUND - OBSTACLE_H + 10,
-                8,
-                10
-            );
+                ctx.imageSmoothingEnabled = false;
+
+                ctx.drawImage(
+                    enemyImage,
+                    obstacle.x - (enemyWidth - OBSTACLE_W) / 2,
+                    GROUND - enemyHeight,
+                    enemyWidth,
+                    enemyHeight
+                );
+            } else {
+                // Respaldo por si enemy.png no logra cargarse.
+                ctx.fillStyle = "#b85bff";
+                ctx.fillRect(
+                    obstacle.x,
+                    GROUND - OBSTACLE_H,
+                    OBSTACLE_W,
+                    OBSTACLE_H
+                );
+
+                ctx.fillStyle = "#f5d4ff";
+                ctx.fillRect(
+                    obstacle.x + 8,
+                    GROUND - OBSTACLE_H + 10,
+                    8,
+                    10
+                );
+            }
         }
 
         function update(delta) {
@@ -149,7 +167,7 @@
 
             const factor = delta / 16.67;
 
-            // Movimiento de KAngel
+            // Movimiento de Reimu
             state.velocity += 0.55 * factor;
             state.playerY += state.velocity * factor;
 
@@ -198,10 +216,12 @@
                     WIDTH / backgroundImage.width,
                     HEIGHT / backgroundImage.height
                 );
+
                 const drawWidth = backgroundImage.width * scale;
                 const drawHeight = backgroundImage.height * scale;
                 const offsetX = (WIDTH - drawWidth) / 2;
                 const offsetY = (HEIGHT - drawHeight) / 2;
+
                 ctx.drawImage(
                     backgroundImage,
                     offsetX,
@@ -214,7 +234,7 @@
                 ctx.fillRect(0, 0, WIDTH, HEIGHT);
             }
 
-            // Personaje y obstáculos
+            // Personaje y enemigos
             drawPlayer();
 
             for (const obstacle of state.obstacles) {
@@ -292,16 +312,24 @@
         async function loadImage(source) {
             if (workerMode) {
                 const response = await fetch(source);
+
                 if (!response.ok) {
-                    throw new Error(`Image load failed: ${source} (${response.status})`);
+                    throw new Error(
+                        `Image load failed: ${source} (${response.status})`
+                    );
                 }
+
                 return await createImageBitmap(await response.blob());
             }
 
             return await new Promise((resolve, reject) => {
                 const image = new Image();
+
                 image.onload = () => resolve(image);
-                image.onerror = () => reject(new Error(`Image load failed: ${source}`));
+                image.onerror = () => reject(
+                    new Error(`Image load failed: ${source}`)
+                );
+
                 image.src = source;
             });
         }
@@ -310,14 +338,18 @@
             ctx = canvasElement.getContext("2d");
             if (!ctx) return;
 
-            // Cargar ambas imágenes antes de iniciar el primer fotograma.
+            // Cargar las tres imágenes antes de iniciar el primer fotograma.
             try {
-                [backgroundImage, reimuImage] = await Promise.all([
+                [backgroundImage, reimuImage, enemyImage] = await Promise.all([
                     loadImage(backgroundSrc),
-                    loadImage(reimuSrc)
+                    loadImage(reimuSrc),
+                    loadImage(enemySrc)
                 ]);
             } catch (error) {
-                console.error("Touhou Runner: no se pudieron cargar las imágenes.", error);
+                console.error(
+                    "Touhou Runner: no se pudieron cargar las imágenes.",
+                    error
+                );
             }
 
             running = true;
@@ -357,7 +389,7 @@
     if (canUseWorker) {
         try {
             const workerSource =
-                `(${runnerEngine.toString()})(true, null, ${WIDTH}, ${HEIGHT}, ${GROUND}, ${JSON.stringify(backgroundUrl)}, ${JSON.stringify(reimuUrl)});`;
+                `(${runnerEngine.toString()})(true, null, ${WIDTH}, ${HEIGHT}, ${GROUND}, ${JSON.stringify(backgroundUrl)}, ${JSON.stringify(reimuUrl)}, ${JSON.stringify(enemyUrl)});`;
 
             const blob = new Blob(
                 [workerSource],
@@ -392,8 +424,16 @@
 
     // Alternativa para Safari antiguo
     if (!worker) {
-        fallbackJump = runnerEngine(false, canvas, WIDTH, HEIGHT, GROUND,
-                                    backgroundUrl, reimuUrl);
+        fallbackJump = runnerEngine(
+            false,
+            canvas,
+            WIDTH,
+            HEIGHT,
+            GROUND,
+            backgroundUrl,
+            reimuUrl,
+            enemyUrl
+        );
     }
 
     function jump() {
