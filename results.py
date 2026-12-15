@@ -7,30 +7,30 @@ from settings import SCREEN_WIDTH, SCREEN_HEIGHT
 
 class ResultsScreen:
 
+    ANIMATION_DURATION = 2.6
+
     def __init__(self):
 
         # --------------------------------------------------
         # COLORS
         # --------------------------------------------------
 
-        self.background = (20, 17, 35)
-        self.background_light = (39, 29, 52)
+        self.background = (18, 13, 35)
+        self.panel = (35, 23, 61)
+        self.panel_light = (48, 30, 65)
 
-        self.white = (250, 240, 225)
-        self.cream = (235, 218, 190)
+        self.pink = (255, 125, 190)
+        self.red = (220, 85, 110)
+        self.gold = (235, 195, 105)
 
-        self.red = (205, 55, 65)
-        self.red_light = (245, 105, 110)
-        self.red_dark = (115, 35, 48)
+        self.white = (245, 240, 255)
+        self.gray = (180, 170, 195)
 
-        self.gold = (220, 180, 105)
-        self.gray = (170, 160, 170)
-
-        self.green = (120, 210, 155)
-        self.cyan = (120, 200, 220)
+        self.green = (120, 230, 160)
+        self.cyan = (120, 220, 255)
 
         # --------------------------------------------------
-        # FONTS
+        # PATHS AND FONTS
         # --------------------------------------------------
 
         base_dir = Path(__file__).parent
@@ -42,90 +42,132 @@ class ResultsScreen:
             / "NotoSansCJKjp-Regular.otf"
         )
 
-        try:
+        self.title_font = pygame.font.Font(
+            str(font_path), 30
+        )
 
-            self.title_font = pygame.font.Font(
-                str(font_path), 34
-            )
+        self.rank_font = pygame.font.Font(
+            str(font_path), 76
+        )
 
-            self.rank_font = pygame.font.Font(
-                str(font_path), 100
-            )
+        self.score_font = pygame.font.Font(
+            str(font_path), 27
+        )
 
-            self.score_font = pygame.font.Font(
-                str(font_path), 29
-            )
+        self.info_font = pygame.font.Font(
+            str(font_path), 17
+        )
 
-            self.info_font = pygame.font.Font(
-                str(font_path), 19
-            )
+        self.small_font = pygame.font.Font(
+            str(font_path), 14
+        )
 
-            self.small_font = pygame.font.Font(
-                str(font_path), 14
-            )
-
-            self.button_font = pygame.font.Font(
-                str(font_path), 23
-            )
-
-        except (pygame.error, FileNotFoundError):
-
-            self.title_font = pygame.font.SysFont(
-                "arial", 34, bold=True
-            )
-
-            self.rank_font = pygame.font.SysFont(
-                "arial", 100, bold=True
-            )
-
-            self.score_font = pygame.font.SysFont(
-                "arial", 29, bold=True
-            )
-
-            self.info_font = pygame.font.SysFont(
-                "arial", 19
-            )
-
-            self.small_font = pygame.font.SysFont(
-                "arial", 14
-            )
-
-            self.button_font = pygame.font.SysFont(
-                "arial", 23, bold=True
-            )
+        self.button_font = pygame.font.Font(
+            str(font_path), 16
+        )
 
         # --------------------------------------------------
-        # MENU OPTIONS
+        # CHARACTER IMAGE
+        # --------------------------------------------------
+
+        image_path = (
+            base_dir
+            / "assets"
+            / "images"
+            / "results.png"
+        )
+
+        self.character = None
+
+        try:
+
+            image = pygame.image.load(
+                str(image_path)
+            ).convert_alpha()
+
+            max_width = 350
+            max_height = 510
+
+            scale = min(
+                max_width / image.get_width(),
+                max_height / image.get_height()
+            )
+
+            new_size = (
+                int(image.get_width() * scale),
+                int(image.get_height() * scale)
+            )
+
+            self.character = pygame.transform.smoothscale(
+                image,
+                new_size
+            )
+
+        except (pygame.error, FileNotFoundError) as error:
+
+            print(f"Could not load results image: {error}")
+
+        # --------------------------------------------------
+        # BUTTONS
         # --------------------------------------------------
 
         self.replay_button = pygame.Rect(
-            250, 485, 300, 45
+            420, 505, 155, 45
         )
 
         self.menu_button = pygame.Rect(
-            250, 535, 300, 45
+            590, 505, 155, 45
         )
 
-        self.buttons = [
-            {
-                "rect": self.replay_button,
-                "label": "PLAY AGAIN",
-                "action": "replay"
-            },
-            {
-                "rect": self.menu_button,
-                "label": "MAIN MENU",
-                "action": "menu"
-            }
-        ]
-
         # --------------------------------------------------
-        # RESULTS DATA
+        # RESULTS AND ANIMATION
         # --------------------------------------------------
 
         self.results = None
+
         self.rank = "D"
-        self.rank_color = self.red_light
+        self.rank_color = self.red
+
+        self.animation_start = 0
+
+    # --------------------------------------------------
+    # ANIMATION HELPERS
+    # --------------------------------------------------
+
+    def get_elapsed(self):
+
+        if self.animation_start == 0:
+            return 0
+
+        return (
+            pygame.time.get_ticks()
+            - self.animation_start
+        ) / 1000.0
+
+    def ease_out(self, value):
+
+        value = max(0.0, min(1.0, value))
+
+        return 1 - (1 - value) ** 3
+
+    def get_progress(self, elapsed, start, duration=0.45):
+
+        return self.ease_out(
+            (elapsed - start) / duration
+        )
+
+    def draw_faded(self, screen, surface, position, alpha):
+
+        if alpha <= 0:
+            return
+
+        image = surface.copy()
+
+        image.set_alpha(
+            int(255 * min(1.0, alpha))
+        )
+
+        screen.blit(image, position)
 
     # --------------------------------------------------
     # SET RESULTS
@@ -138,29 +180,28 @@ class ResultsScreen:
         accuracy = results["accuracy"]
 
         if accuracy >= 95:
-
             self.rank = "S"
             self.rank_color = self.gold
 
         elif accuracy >= 85:
-
             self.rank = "A"
             self.rank_color = self.green
 
         elif accuracy >= 75:
-
             self.rank = "B"
             self.rank_color = self.cyan
 
         elif accuracy >= 60:
-
             self.rank = "C"
-            self.rank_color = self.red_light
+            self.rank_color = self.pink
 
         else:
-
             self.rank = "D"
-            self.rank_color = self.red_light
+            self.rank_color = self.red
+
+        # Restart animation every time results are shown
+
+        self.animation_start = pygame.time.get_ticks()
 
     # --------------------------------------------------
     # BACKGROUND
@@ -170,85 +211,54 @@ class ResultsScreen:
 
         screen.fill(self.background)
 
-        # Subtle right-side shading
-
-        right_panel = pygame.Surface(
-            (SCREEN_WIDTH // 2, SCREEN_HEIGHT),
-            pygame.SRCALPHA
+        panel_rect = pygame.Rect(
+            25, 25,
+            SCREEN_WIDTH - 50,
+            SCREEN_HEIGHT - 50
         )
 
-        right_panel.fill((55, 32, 52, 65))
-
-        screen.blit(
-            right_panel,
-            (SCREEN_WIDTH // 2, 0)
-        )
-
-        # Central ornamental circle
-
-        center = (
-            SCREEN_WIDTH // 2,
-            205
-        )
-
-        pygame.draw.circle(
+        pygame.draw.rect(
             screen,
-            (75, 34, 48),
-            center,
-            105
+            self.panel,
+            panel_rect,
+            border_radius=20
         )
 
-        pygame.draw.circle(
+        pygame.draw.rect(
             screen,
-            (105, 43, 53),
-            center,
-            92,
-            2
+            self.red,
+            panel_rect,
+            width=2,
+            border_radius=20
         )
 
-        pygame.draw.circle(
-            screen,
-            self.red_dark,
-            center,
-            112,
-            1
-        )
-
-        # Decorative vertical lines
-
-        pygame.draw.line(
-            screen,
-            self.red_dark,
-            (55, 45),
-            (55, SCREEN_HEIGHT - 45),
-            2
-        )
+        # Vertical separator
 
         pygame.draw.line(
             screen,
             self.gold,
-            (61, 45),
-            (61, SCREEN_HEIGHT - 45),
-            1
+            (380, 65),
+            (380, 535),
+            2
         )
 
         pygame.draw.line(
             screen,
-            self.red_dark,
-            (SCREEN_WIDTH - 55, 45),
-            (SCREEN_WIDTH - 55, SCREEN_HEIGHT - 45),
-            2
+            self.red,
+            (386, 65),
+            (386, 535),
+            1
         )
 
-        # Decorative dots
+        # Decorative particles
 
         decorations = [
-            (100, 85, 3),
-            (700, 85, 3),
-            (115, 440, 2),
-            (685, 440, 2),
-            (160, 555, 2),
-            (640, 555, 2)
+            (55, 65, 3),
+            (350, 90, 2),
+            (745, 65, 3),
+            (55, 530, 2),
+            (745, 530, 2),
+            (400, 45, 2)
         ]
 
         for x, y, radius in decorations:
@@ -261,57 +271,184 @@ class ResultsScreen:
             )
 
     # --------------------------------------------------
+    # CHARACTER
+    # --------------------------------------------------
+
+    def draw_character(self, screen, elapsed):
+
+        progress = self.get_progress(
+            elapsed,
+            0.0,
+            0.75
+        )
+
+        if progress <= 0:
+            return
+
+        if self.character:
+
+            rect = self.character.get_rect(
+                center=(200, 295)
+            )
+
+            # Slide in from the left
+
+            rect.x -= int(
+                65 * (1 - progress)
+            )
+
+            self.draw_faded(
+                screen,
+                self.character,
+                rect.topleft,
+                progress
+            )
+
+        else:
+
+            placeholder = self.small_font.render(
+                "TOUHOU",
+                True,
+                self.gold
+            )
+
+            rect = placeholder.get_rect(
+                center=(200, 295)
+            )
+
+            self.draw_faded(
+                screen,
+                placeholder,
+                rect.topleft,
+                progress
+            )
+
+    # --------------------------------------------------
     # HEADER
     # --------------------------------------------------
 
-    def draw_header(self, screen):
+    def draw_header(self, screen, elapsed):
 
-        heading = self.small_font.render(
-            "幻想郷  •  GENSOKYO",
-            True,
-            self.gold
+        progress = self.get_progress(
+            elapsed,
+            0.45,
+            0.45
         )
 
-        screen.blit(
-            heading,
-            heading.get_rect(
-                center=(SCREEN_WIDTH // 2, 55)
-            )
-        )
+        if progress <= 0:
+            return
 
         title = self.title_font.render(
             "GAME COMPLETE!",
             True,
-            self.white
+            self.gold
         )
 
-        screen.blit(
+        subtitle = self.small_font.render(
+            "幻想郷  •  GENSOKYO",
+            True,
+            self.gray
+        )
+
+        self.draw_faded(
+            screen,
             title,
             title.get_rect(
-                center=(SCREEN_WIDTH // 2, 105)
-            )
+                center=(570, 85)
+            ).topleft,
+            progress
+        )
+
+        self.draw_faded(
+            screen,
+            subtitle,
+            subtitle.get_rect(
+                center=(570, 120)
+            ).topleft,
+            progress
+        )
+
+        # Decorative line
+
+        line_layer = pygame.Surface(
+            (SCREEN_WIDTH, SCREEN_HEIGHT),
+            pygame.SRCALPHA
         )
 
         pygame.draw.line(
-            screen,
-            self.gold,
-            (280, 135),
-            (520, 135),
+            line_layer,
+            (*self.gold, int(255 * progress)),
+            (420, 145),
+            (720, 145),
             2
         )
 
         pygame.draw.circle(
-            screen,
-            self.red_light,
-            (SCREEN_WIDTH // 2, 135),
+            line_layer,
+            (*self.pink, int(255 * progress)),
+            (570, 145),
             4
         )
+
+        screen.blit(line_layer, (0, 0))
 
     # --------------------------------------------------
     # RANK
     # --------------------------------------------------
 
-    def draw_rank(self, screen):
+    def draw_rank(self, screen, elapsed):
+
+        progress = self.get_progress(
+            elapsed,
+            0.85,
+            0.55
+        )
+
+        if progress <= 0:
+            return
+
+        center = (570, 235)
+
+        # Circle grows into position
+
+        radius = max(
+            1,
+            int(72 * (0.65 + 0.35 * progress))
+        )
+
+        layer = pygame.Surface(
+            (SCREEN_WIDTH, SCREEN_HEIGHT),
+            pygame.SRCALPHA
+        )
+
+        alpha = int(255 * progress)
+
+        pygame.draw.circle(
+            layer,
+            (75, 38, 65, alpha),
+            center,
+            radius
+        )
+
+        pygame.draw.circle(
+            layer,
+            (*self.red, alpha),
+            center,
+            radius,
+            2
+        )
+
+        pygame.draw.circle(
+            layer,
+            (*self.gold, alpha),
+            center,
+            max(1, radius - 9),
+            1
+        )
+
+        screen.blit(layer, (0, 0))
+
+        # Rank letter scales up
 
         rank_text = self.rank_font.render(
             self.rank,
@@ -319,31 +456,54 @@ class ResultsScreen:
             self.rank_color
         )
 
-        screen.blit(
+        scale = 0.65 + 0.35 * progress
+
+        scaled_rank = pygame.transform.smoothscale(
             rank_text,
-            rank_text.get_rect(
-                center=(SCREEN_WIDTH // 2, 205)
+            (
+                max(1, int(rank_text.get_width() * scale)),
+                max(1, int(rank_text.get_height() * scale))
             )
         )
 
-        rank_label = self.small_font.render(
+        scaled_rank.set_alpha(alpha)
+
+        screen.blit(
+            scaled_rank,
+            scaled_rank.get_rect(
+                center=center
+            )
+        )
+
+        label = self.small_font.render(
             "YOUR RANK",
             True,
-            self.cream
+            self.white
         )
 
-        screen.blit(
-            rank_label,
-            rank_label.get_rect(
-                center=(SCREEN_WIDTH // 2, 275)
-            )
+        self.draw_faded(
+            screen,
+            label,
+            label.get_rect(
+                center=(570, 310)
+            ).topleft,
+            progress
         )
 
     # --------------------------------------------------
     # SCORE
     # --------------------------------------------------
 
-    def draw_score(self, screen):
+    def draw_score(self, screen, elapsed):
+
+        progress = self.get_progress(
+            elapsed,
+            1.35,
+            0.45
+        )
+
+        if progress <= 0:
+            return
 
         score_text = self.score_font.render(
             f"{self.results['score']} POINTS",
@@ -351,61 +511,62 @@ class ResultsScreen:
             self.gold
         )
 
-        screen.blit(
+        self.draw_faded(
+            screen,
             score_text,
             score_text.get_rect(
-                center=(SCREEN_WIDTH // 2, 320)
-            )
+                center=(570, 360)
+            ).topleft,
+            progress
         )
 
     # --------------------------------------------------
     # STATISTICS
     # --------------------------------------------------
 
-    def draw_statistics(self, screen):
+    def draw_statistics(self, screen, elapsed):
 
-        correct = self.results["correct"]
-        total = self.results["total"]
-        wrong = self.results["wrong"]
-        accuracy = self.results["accuracy"]
-        best_streak = self.results["best_streak"]
-
-        statistics = [
+        stats = [
             (
-                f"CORRECT ANSWERS",
-                f"{correct} / {total}",
-                self.green
+                "CORRECT",
+                f"{self.results['correct']}/{self.results['total']}",
+                self.green,
+                (475, 415),
+                1.65
             ),
             (
-                "WRONG ANSWERS",
-                str(wrong),
-                self.red_light
+                "WRONG",
+                str(self.results["wrong"]),
+                self.red,
+                (665, 415),
+                1.80
             ),
             (
                 "ACCURACY",
-                f"{accuracy:.1f}%",
-                self.cyan
+                f"{self.results['accuracy']:.1f}%",
+                self.cyan,
+                (475, 465),
+                1.95
             ),
             (
                 "BEST COMBO",
-                str(best_streak),
-                self.gold
+                str(self.results["best_streak"]),
+                self.gold,
+                (665, 465),
+                2.10
             )
         ]
 
-        positions = [
-            (270, 390),
-            (530, 390),
-            (270, 435),
-            (530, 435)
-        ]
+        for label, value, color, position, start in stats:
 
-        for statistic, position in zip(
-            statistics,
-            positions
-        ):
+            progress = self.get_progress(
+                elapsed,
+                start,
+                0.35
+            )
 
-            label, value, color = statistic
+            if progress <= 0:
+                continue
 
             x, y = position
 
@@ -421,113 +582,93 @@ class ResultsScreen:
                 color
             )
 
-            screen.blit(
+            self.draw_faded(
+                screen,
                 label_surface,
                 label_surface.get_rect(
-                    center=(x, y - 11)
-                )
+                    center=(x, y)
+                ).topleft,
+                progress
             )
 
-            screen.blit(
+            self.draw_faded(
+                screen,
                 value_surface,
                 value_surface.get_rect(
-                    center=(x, y + 12)
-                )
+                    center=(x, y + 23)
+                ).topleft,
+                progress
             )
 
     # --------------------------------------------------
-    # MENU OPTIONS
+    # BUTTONS
     # --------------------------------------------------
 
-    def draw_buttons(self, screen):
+    def draw_button(self, screen, rect, label, alpha):
+
+        if alpha <= 0:
+            return
+
+        layer = pygame.Surface(
+            (rect.width, rect.height),
+            pygame.SRCALPHA
+        )
 
         mouse_pos = pygame.mouse.get_pos()
 
-        for button in self.buttons:
+        hovered = rect.collidepoint(mouse_pos)
 
-            rect = button["rect"]
-            label = button["label"]
+        background = (
+            (75, 48, 85)
+            if hovered
+            else self.panel_light
+        )
 
-            hovered = rect.collidepoint(
-                mouse_pos
-            )
+        border = (
+            self.gold
+            if hovered
+            else self.red
+        )
 
-            if hovered:
+        pygame.draw.rect(
+            layer,
+            (*background, int(255 * alpha)),
+            layer.get_rect(),
+            border_radius=9
+        )
 
-                color = self.red_light
+        pygame.draw.rect(
+            layer,
+            (*border, int(255 * alpha)),
+            layer.get_rect(),
+            width=2,
+            border_radius=9
+        )
 
-                marker_x = rect.left + 65
-                marker_y = rect.centery
-
-                pygame.draw.polygon(
-                    screen,
-                    self.gold,
-                    [
-                        (marker_x, marker_y),
-                        (marker_x - 9, marker_y - 7),
-                        (marker_x - 9, marker_y + 7)
-                    ]
-                )
-
-            else:
-
-                color = self.cream
-
-            text = self.button_font.render(
-                label,
-                True,
-                color
-            )
-
-            screen.blit(
-                text,
-                text.get_rect(
-                    center=rect.center
-                )
-            )
-
-            if hovered:
-
-                underline_width = min(
-                    text.get_width(),
-                    190
-                )
-
-                pygame.draw.line(
-                    screen,
-                    self.red_light,
-                    (
-                        rect.centerx - underline_width // 2,
-                        rect.bottom - 3
-                    ),
-                    (
-                        rect.centerx + underline_width // 2,
-                        rect.bottom - 3
-                    ),
-                    2
-                )
-
-    # --------------------------------------------------
-    # FOOTER
-    # --------------------------------------------------
-
-    def draw_footer(self, screen):
-
-        footer = self.small_font.render(
-            "TOUHOU PROJECT  |  ENGLISH LEARNING",
+        text = self.button_font.render(
+            label,
             True,
-            self.gray
+            self.white
+        )
+
+        text.set_alpha(
+            int(255 * alpha)
+        )
+
+        layer.blit(
+            text,
+            text.get_rect(
+                center=layer.get_rect().center
+            )
         )
 
         screen.blit(
-            footer,
-            footer.get_rect(
-                center=(SCREEN_WIDTH // 2, 585)
-            )
+            layer,
+            rect.topleft
         )
 
     # --------------------------------------------------
-    # MAIN DRAW
+    # DRAW
     # --------------------------------------------------
 
     def draw(self, screen):
@@ -535,19 +676,67 @@ class ResultsScreen:
         if self.results is None:
             return
 
+        elapsed = self.get_elapsed()
+
         self.draw_background(screen)
-        self.draw_header(screen)
-        self.draw_rank(screen)
-        self.draw_score(screen)
-        self.draw_statistics(screen)
-        self.draw_buttons(screen)
-        self.draw_footer(screen)
+
+        self.draw_character(
+            screen,
+            elapsed
+        )
+
+        self.draw_header(
+            screen,
+            elapsed
+        )
+
+        self.draw_rank(
+            screen,
+            elapsed
+        )
+
+        self.draw_score(
+            screen,
+            elapsed
+        )
+
+        self.draw_statistics(
+            screen,
+            elapsed
+        )
+
+        # Buttons appear last
+
+        button_progress = self.get_progress(
+            elapsed,
+            2.25,
+            0.35
+        )
+
+        self.draw_button(
+            screen,
+            self.replay_button,
+            "PLAY AGAIN",
+            button_progress
+        )
+
+        self.draw_button(
+            screen,
+            self.menu_button,
+            "MAIN MENU",
+            button_progress
+        )
 
     # --------------------------------------------------
     # EVENTS
     # --------------------------------------------------
 
     def handle_event(self, event):
+
+        # Prevent accidental clicks during the animation
+
+        if self.get_elapsed() < self.ANIMATION_DURATION:
+            return None
 
         if event.type == pygame.KEYDOWN:
 
@@ -562,12 +751,10 @@ class ResultsScreen:
             and event.button == 1
         ):
 
-            for button in self.buttons:
+            if self.replay_button.collidepoint(event.pos):
+                return "replay"
 
-                if button["rect"].collidepoint(
-                    event.pos
-                ):
-
-                    return button["action"]
+            if self.menu_button.collidepoint(event.pos):
+                return "menu"
 
         return None

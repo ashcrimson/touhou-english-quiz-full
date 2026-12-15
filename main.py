@@ -529,6 +529,8 @@ def show_results():
         game.get_results()
     )
 
+    play_music("results.ogg")
+
     return "results"
 
 
