@@ -1,4 +1,3 @@
-
 (() => {
     "use strict";
 
@@ -19,7 +18,7 @@
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
 
-    canvas.setAttribute("aria-label", "Yukkuri Reimu runner");
+    canvas.setAttribute("aria-label", "Reimu Hakurei runner");
 
     canvas.style.cssText = `
         position: fixed;
@@ -29,7 +28,7 @@
         width: 100vw;
         height: 100vh;
         margin: 0;
-        background: url("background.png") center center / cover no-repeat;
+        background: transparent;
         border: 0;
         touch-action: none;
         cursor: pointer;
@@ -40,8 +39,16 @@
     canvas.style.pointerEvents = "auto";
     overlay.insertBefore(canvas, panel);
 
+    // Las imágenes están junto a index.html en build/web.
+    // Se envían como URLs absolutas para que también funcionen dentro del Worker.
+    const backgroundUrl = new URL("background.png", document.baseURI).href;
+    const reimuUrl = new URL("reimu.png", document.baseURI).href;
+
     // Motor compartido: sirve tanto para Worker como para Safari.
-    function runnerEngine(workerMode, mainCanvas, gameWidth, gameHeight, groundY) {
+    function runnerEngine(workerMode, mainCanvas, gameWidth, gameHeight, groundY,
+                          backgroundSrc, reimuSrc) {
+        // Estas variables deben existir también dentro del Worker. No puede
+        // acceder a las constantes del documento principal.
         const WIDTH = gameWidth || 800;
         const HEIGHT = gameHeight || 320;
         const GROUND = groundY || 265;
@@ -63,10 +70,14 @@
         let ctx = null;
         let state = createState();
         let running = false;
+        let backgroundImage = null;
+        let reimuImage = null;
 
         const PLAYER_X = 95;
-        const PLAYER_W = 50;
-        const PLAYER_H = 64;
+        const PLAYER_W = 54;
+        const PLAYER_H = 72;
+        const SPRITE_W = 76;
+        const SPRITE_H = 82;
         const OBSTACLE_W = 30;
         const OBSTACLE_H = 46;
 
@@ -92,149 +103,28 @@
             }
         }
 
-        // ======================================
-        // YUKKURI REIMU
-        // ======================================
-
         function drawPlayer() {
             const x = PLAYER_X;
             const y = state.playerY;
 
-            ctx.save();
-
-            // Sombra para dar la impresión de que la Yukkuri está flotando.
-            ctx.fillStyle = "rgba(20, 12, 35, 0.22)";
+            // Sombra bajo Reimu.
+            ctx.fillStyle = "rgba(20, 12, 35, 0.28)";
             ctx.beginPath();
-            ctx.ellipse(
-                x + 25,
-                GROUND - 2,
-                23,
-                4,
-                0,
-                0,
-                Math.PI * 2
-            );
+            ctx.ellipse(x + PLAYER_W / 2, GROUND - 2, 25, 5, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Cabello negro: silueta redonda y mechones laterales.
-            ctx.fillStyle = "#211b2b";
-            ctx.beginPath();
-            ctx.arc(x + 25, y + 32, 27, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(x + 5, y + 29);
-            ctx.lineTo(x - 1, y + 49);
-            ctx.lineTo(x + 11, y + 54);
-            ctx.lineTo(x + 14, y + 39);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(x + 45, y + 29);
-            ctx.lineTo(x + 51, y + 49);
-            ctx.lineTo(x + 39, y + 54);
-            ctx.lineTo(x + 36, y + 39);
-            ctx.closePath();
-            ctx.fill();
-
-            // Cara redonda estilo Yukkuri.
-            ctx.fillStyle = "#ffe2cf";
-            ctx.beginPath();
-            ctx.arc(x + 25, y + 32, 23, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Flequillo.
-            ctx.fillStyle = "#211b2b";
-            ctx.beginPath();
-            ctx.moveTo(x + 3, y + 24);
-            ctx.quadraticCurveTo(x + 7, y + 2, x + 27, y + 7);
-            ctx.quadraticCurveTo(x + 45, y + 5, x + 48, y + 25);
-            ctx.lineTo(x + 39, y + 21);
-            ctx.lineTo(x + 32, y + 29);
-            ctx.lineTo(x + 25, y + 21);
-            ctx.lineTo(x + 16, y + 29);
-            ctx.closePath();
-            ctx.fill();
-
-            // Ojos y pequeños brillos.
-            ctx.fillStyle = "#241b2b";
-            ctx.beginPath();
-            ctx.ellipse(
-                x + 16, y + 34, 2.8, 4.2,
-                0, 0, Math.PI * 2
-            );
-            ctx.ellipse(
-                x + 34, y + 34, 2.8, 4.2,
-                0, 0, Math.PI * 2
-            );
-            ctx.fill();
-
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(x + 15, y + 32, 1.5, 1.5);
-            ctx.fillRect(x + 33, y + 32, 1.5, 1.5);
-
-            // Mejillas rosadas.
-            ctx.fillStyle = "rgba(244, 112, 132, 0.48)";
-            ctx.beginPath();
-            ctx.ellipse(
-                x + 10, y + 42, 5, 2.5,
-                0, 0, Math.PI * 2
-            );
-            ctx.ellipse(
-                x + 40, y + 42, 5, 2.5,
-                0, 0, Math.PI * 2
-            );
-            ctx.fill();
-
-            // Sonrisa.
-            ctx.strokeStyle = "#9c4c58";
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.arc(
-                x + 25, y + 41, 4,
-                0.2, Math.PI - 0.2
-            );
-            ctx.stroke();
-
-            // Gran lazo rojo de Reimu.
-            ctx.fillStyle = "#c91f38";
-            ctx.beginPath();
-            ctx.moveTo(x + 28, y + 12);
-            ctx.lineTo(x + 42, y - 1);
-            ctx.lineTo(x + 43, y + 14);
-            ctx.lineTo(x + 31, y + 19);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(x + 23, y + 12);
-            ctx.lineTo(x + 8, y - 1);
-            ctx.lineTo(x + 9, y + 15);
-            ctx.lineTo(x + 22, y + 19);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = "#f4d6dc";
-            ctx.beginPath();
-            ctx.arc(x + 26, y + 14, 4, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = "#f8dce2";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(x + 11, y + 3);
-            ctx.lineTo(x + 19, y + 12);
-            ctx.moveTo(x + 40, y + 3);
-            ctx.lineTo(x + 32, y + 12);
-            ctx.stroke();
-
-            ctx.restore();
+            // Sprite PNG con transparencia.
+            if (reimuImage) {
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(
+                    reimuImage,
+                    x - 11,
+                    y - 7,
+                    SPRITE_W,
+                    SPRITE_H
+                );
+            }
         }
-
-        // ======================================
-        // OBSTÁCULOS
-        // ======================================
 
         function drawObstacle(obstacle) {
             ctx.fillStyle = "#b85bff";
@@ -254,16 +144,12 @@
             );
         }
 
-        // ======================================
-        // ACTUALIZAR JUEGO
-        // ======================================
-
         function update(delta) {
             if (state.gameOver) return;
 
             const factor = delta / 16.67;
 
-            // Movimiento de Reimu.
+            // Movimiento de KAngel
             state.velocity += 0.55 * factor;
             state.playerY += state.velocity * factor;
 
@@ -273,7 +159,7 @@
                 state.jumping = false;
             }
 
-            // Aparición de obstáculos.
+            // Aparición de obstáculos
             state.spawn += delta;
 
             if (state.spawn > 1500) {
@@ -281,7 +167,7 @@
                 state.spawn = 0;
             }
 
-            // Movimiento y colisiones.
+            // Movimiento y colisiones
             for (const obstacle of state.obstacles) {
                 obstacle.x -= 4 * factor;
 
@@ -303,43 +189,39 @@
             state.score += factor * 0.12;
         }
 
-        // ======================================
-        // DIBUJAR TODO
-        // ======================================
-
         function draw() {
             ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
-            // Fondo transparente: permite ver la imagen CSS del Canvas.
-            ctx.fillStyle = "rgba(255, 40, 145, 0.035)";
-            ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-            // Estrellas decorativas.
-            ctx.fillStyle = "#ff9dce";
-
-            for (let i = 0; i < 25; i++) {
-                const x = (i * 83 + state.score * 12) % WIDTH;
-                const y = 25 + (i * 37) % 190;
-
-                ctx.fillRect(x, y, 4, 4);
+            // Fondo del templo Hakurei.
+            if (backgroundImage) {
+                const scale = Math.max(
+                    WIDTH / backgroundImage.width,
+                    HEIGHT / backgroundImage.height
+                );
+                const drawWidth = backgroundImage.width * scale;
+                const drawHeight = backgroundImage.height * scale;
+                const offsetX = (WIDTH - drawWidth) / 2;
+                const offsetY = (HEIGHT - drawHeight) / 2;
+                ctx.drawImage(
+                    backgroundImage,
+                    offsetX,
+                    offsetY,
+                    drawWidth,
+                    drawHeight
+                );
+            } else {
+                ctx.fillStyle = "#77b9dc";
+                ctx.fillRect(0, 0, WIDTH, HEIGHT);
             }
 
-            // Suelo.
-            ctx.strokeStyle = "rgba(255, 100, 180, 0.75)";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(0, GROUND);
-            ctx.lineTo(WIDTH, GROUND);
-            ctx.stroke();
-
-            // Personaje y obstáculos.
+            // Personaje y obstáculos
             drawPlayer();
 
             for (const obstacle of state.obstacles) {
                 drawObstacle(obstacle);
             }
 
-            // Puntuación.
+            // Puntuación
             ctx.fillStyle = "#ffd4e9";
             ctx.font = "bold 22px monospace";
             ctx.textAlign = "right";
@@ -350,7 +232,7 @@
                 35
             );
 
-            // Game Over.
+            // Game Over
             if (state.gameOver) {
                 ctx.fillStyle = "rgba(12, 5, 15, 0.82)";
                 ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -358,11 +240,7 @@
                 ctx.textAlign = "center";
                 ctx.fillStyle = "#ff75b9";
                 ctx.font = "bold 36px monospace";
-                ctx.fillText(
-                    "GAME OVER!",
-                    WIDTH / 2,
-                    135
-                );
+                ctx.fillText("GAME OVER!", WIDTH / 2, 135);
 
                 ctx.fillStyle = "#ffffff";
                 ctx.font = "bold 18px monospace";
@@ -383,17 +261,10 @@
             }
         }
 
-        // ======================================
-        // BUCLE PRINCIPAL
-        // ======================================
-
         function frame(now) {
             if (!running) return;
 
-            if (
-                !workerMode &&
-                overlay.classList.contains("boot-hidden")
-            ) {
+            if (!workerMode && overlay.classList.contains("boot-hidden")) {
                 running = false;
                 cancelAnimationFrame(state.animationId);
                 return;
@@ -418,10 +289,36 @@
             }
         }
 
-        function start(canvasElement) {
-            ctx = canvasElement.getContext("2d");
+        async function loadImage(source) {
+            if (workerMode) {
+                const response = await fetch(source);
+                if (!response.ok) {
+                    throw new Error(`Image load failed: ${source} (${response.status})`);
+                }
+                return await createImageBitmap(await response.blob());
+            }
 
+            return await new Promise((resolve, reject) => {
+                const image = new Image();
+                image.onload = () => resolve(image);
+                image.onerror = () => reject(new Error(`Image load failed: ${source}`));
+                image.src = source;
+            });
+        }
+
+        async function start(canvasElement) {
+            ctx = canvasElement.getContext("2d");
             if (!ctx) return;
+
+            // Cargar ambas imágenes antes de iniciar el primer fotograma.
+            try {
+                [backgroundImage, reimuImage] = await Promise.all([
+                    loadImage(backgroundSrc),
+                    loadImage(reimuSrc)
+                ]);
+            } catch (error) {
+                console.error("Touhou Runner: no se pudieron cargar las imágenes.", error);
+            }
 
             running = true;
             state.lastTime = performance.now();
@@ -448,7 +345,7 @@
         return jump;
     }
 
-    // Detectar compatibilidad con Web Worker y OffscreenCanvas.
+    // Detectar compatibilidad con Web Worker y OffscreenCanvas
     const canUseWorker =
         typeof Worker !== "undefined" &&
         typeof OffscreenCanvas !== "undefined" &&
@@ -460,7 +357,7 @@
     if (canUseWorker) {
         try {
             const workerSource =
-                `(${runnerEngine.toString()})(true, null, ${WIDTH}, ${HEIGHT}, ${GROUND});`;
+                `(${runnerEngine.toString()})(true, null, ${WIDTH}, ${HEIGHT}, ${GROUND}, ${JSON.stringify(backgroundUrl)}, ${JSON.stringify(reimuUrl)});`;
 
             const blob = new Blob(
                 [workerSource],
@@ -493,9 +390,10 @@
         }
     }
 
-    // Alternativa para Safari antiguo.
+    // Alternativa para Safari antiguo
     if (!worker) {
-        fallbackJump = runnerEngine(false, canvas);
+        fallbackJump = runnerEngine(false, canvas, WIDTH, HEIGHT, GROUND,
+                                    backgroundUrl, reimuUrl);
     }
 
     function jump() {
@@ -506,13 +404,13 @@
         }
     }
 
-    // Controles táctiles.
+    // Controles táctiles
     canvas.addEventListener("pointerdown", event => {
         event.preventDefault();
         jump();
     }, { passive: false });
 
-    // Controles de teclado.
+    // Controles de teclado
     window.addEventListener("keydown", event => {
         if (
             !overlay.classList.contains("boot-hidden") &&
@@ -523,7 +421,7 @@
         }
     });
 
-    // Detener el minijuego al desaparecer la pantalla de carga.
+    // Detener el minijuego al desaparecer la pantalla de carga
     const observer = new MutationObserver(() => {
         if (
             document.hidden ||
@@ -533,6 +431,8 @@
                 worker.postMessage({ type: "stop" });
             }
 
+            // Retirar el canvas del minijuego para dejar visible el canvas de Pygame.
+            canvas.remove();
             observer.disconnect();
         }
     });
