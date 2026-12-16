@@ -445,10 +445,11 @@
     }
 
     // Controles táctiles
-    canvas.addEventListener("pointerdown", event => {
-        event.preventDefault();
+    canvas.addEventListener("pointerdown", () => {
+        // No cancelar el gesto: en iPadOS Safari Pygbag necesita
+        // recibir el tap sintético para iniciar el runtime y el audio.
         jump();
-    }, { passive: false });
+    });
 
     // Controles de teclado
     window.addEventListener("keydown", event => {
