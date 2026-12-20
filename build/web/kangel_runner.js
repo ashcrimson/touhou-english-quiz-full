@@ -378,12 +378,7 @@
     }
 
     // Detectar compatibilidad con Web Worker y OffscreenCanvas
-    const isAppleMobile =
-        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
     const canUseWorker =
-        !isAppleMobile &&
         typeof Worker !== "undefined" &&
         typeof OffscreenCanvas !== "undefined" &&
         typeof canvas.transferControlToOffscreen === "function";

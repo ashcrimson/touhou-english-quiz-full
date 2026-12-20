@@ -1,4 +1,3 @@
-
 import pygame
 from pathlib import Path
 
@@ -42,30 +41,14 @@ class QuizUI:
             / "fonts"
             / "NotoSansCJKjp-Regular.otf"
         )
+        self.font_path = str(font_path)
 
-        self.title_font = pygame.font.Font(
-            str(font_path), 34
-        )
-
-        self.question_font = pygame.font.Font(
-            str(font_path), 27
-        )
-
-        self.answer_font = pygame.font.Font(
-            str(font_path), 22
-        )
-
-        self.info_font = pygame.font.Font(
-            str(font_path), 17
-        )
-
-        self.small_font = pygame.font.Font(
-            str(font_path), 15
-        )
-
-        self.brand_font = pygame.font.Font(
-            str(font_path), 13
-        )
+        self.title_font = pygame.font.Font(str(font_path), 34)
+        self.question_font = pygame.font.Font(str(font_path), 27)
+        self.answer_font = pygame.font.Font(str(font_path), 22)
+        self.info_font = pygame.font.Font(str(font_path), 17)
+        self.small_font = pygame.font.Font(str(font_path), 15)
+        self.brand_font = pygame.font.Font(str(font_path), 13)
 
         # --------------------------------------------------
         # ANSWER BUTTONS
@@ -82,10 +65,7 @@ class QuizUI:
             + self.horizontal_spacing
         )
 
-        start_x = (
-            SCREEN_WIDTH - total_width
-        ) // 2
-
+        start_x = (SCREEN_WIDTH - total_width) // 2
         start_y = 280
 
         self.answer_buttons = []
@@ -132,6 +112,79 @@ class QuizUI:
             42
         )
 
+        # Reading passage Continue button
+        self.reading_continue_button = pygame.Rect(
+            SCREEN_WIDTH // 2 - 125,
+            SCREEN_HEIGHT - 78,
+            250,
+            42
+        )
+
+        # --------------------------------------------------
+        # READING SCROLL
+        # --------------------------------------------------
+
+        self.reading_scroll = 0
+        self.reading_scroll_speed = 35
+        self.current_reading_title = None
+        self.reading_image_path = None
+        self.reading_image = None
+        self.reading_answer_buttons = []
+
+        # Visual-novel layout: keep the artwork in a LANDSCAPE frame.
+        # Both panels use a shared top edge and leave room for the quiz below.
+        artwork_x = 62
+        artwork_y = 150
+        artwork_width = int(SCREEN_WIDTH * 0.43)
+        artwork_height = int(SCREEN_HEIGHT * 0.34)
+        self.reading_image_rect = pygame.Rect(
+            artwork_x, artwork_y, artwork_width, artwork_height
+        )
+
+        right_x = int(SCREEN_WIDTH * 0.52)
+        right_width = SCREEN_WIDTH - right_x - 62
+        self.reading_viewport = pygame.Rect(
+            right_x, artwork_y, right_width, artwork_height
+        )
+        # Reading quiz controls use the FULL lower width, not just the
+        # narrow right-hand column. This prevents clipping and gives answers
+        # enough room to breathe.
+        quiz_margin = 90
+        quiz_width = SCREEN_WIDTH - quiz_margin * 2
+        question_y = self.reading_viewport.bottom + 14
+        self.reading_question_rect = pygame.Rect(
+            quiz_margin,
+            question_y,
+            quiz_width,
+            62
+        )
+
+        answer_gap = 16
+        answer_width = (quiz_width - answer_gap) // 2
+        answer_height = 58
+        answer_y = self.reading_question_rect.bottom + 12
+        answer_row_gap = 10
+
+        self.reading_next_button = pygame.Rect(
+            SCREEN_WIDTH // 2 - 100,
+            SCREEN_HEIGHT - 48,
+            200,
+            36
+        )
+
+        for i in range(4):
+            col = i % 2
+            row = i // 2
+            self.reading_answer_buttons.append({
+                "rect": pygame.Rect(
+                    quiz_margin + col * (answer_width + answer_gap),
+                    answer_y + row * (answer_height + answer_row_gap),
+                    answer_width,
+                    answer_height
+                ),
+                "answer": ""
+            })
+
     # --------------------------------------------------
     # DECORATIVE DIAMOND
     # --------------------------------------------------
@@ -145,11 +198,7 @@ class QuizUI:
             (x - size, y)
         ]
 
-        pygame.draw.polygon(
-            screen,
-            self.gold,
-            points
-        )
+        pygame.draw.polygon(screen, self.gold, points)
 
     # --------------------------------------------------
     # BACKGROUND
@@ -158,8 +207,6 @@ class QuizUI:
     def draw_panel(self, screen):
 
         screen.fill(self.background)
-
-        # Subtle central area
 
         center_rect = pygame.Rect(
             75,
@@ -173,8 +220,6 @@ class QuizUI:
             (22, 16, 39),
             center_rect
         )
-
-        # Side decorations
 
         pygame.draw.line(
             screen,
@@ -208,11 +253,8 @@ class QuizUI:
             1
         )
 
-        # Decorative diamonds
-
         self.draw_diamond(screen, 125, 85, 4)
         self.draw_diamond(screen, SCREEN_WIDTH - 125, 85, 4)
-
         self.draw_diamond(screen, 125, 515, 3)
         self.draw_diamond(screen, SCREEN_WIDTH - 125, 515, 3)
 
@@ -222,8 +264,6 @@ class QuizUI:
             SCREEN_HEIGHT - 35,
             3
         )
-
-        # Subtle circular seal behind the question
 
         circle_surface = pygame.Surface(
             (330, 330),
@@ -292,8 +332,6 @@ class QuizUI:
                 center=(SCREEN_WIDTH // 2, 91)
             )
         )
-
-        # Gold divider
 
         pygame.draw.line(
             screen,
@@ -388,9 +426,7 @@ class QuizUI:
 
         screen.blit(
             label,
-            label.get_rect(
-                center=badge_rect.center
-            )
+            label.get_rect(center=badge_rect.center)
         )
 
     # --------------------------------------------------
@@ -413,16 +449,15 @@ class QuizUI:
         )
 
         progress_width = int(
-            width * (
-                game.question_number - 1
-            ) / game.total_questions
+            width
+            * (game.question_number - 1)
+            / game.total_questions
         )
 
         if game.finished:
             progress_width = width
 
         if progress_width > 0:
-
             pygame.draw.rect(
                 screen,
                 self.gold,
@@ -447,16 +482,12 @@ class QuizUI:
             game.time_remaining / game.QUESTION_TIME
         )
 
-        remaining_width = int(
-            width * ratio
-        )
+        remaining_width = int(width * ratio)
 
         if ratio > 0.5:
             color = self.green
-
         elif ratio > 0.25:
             color = self.yellow
-
         else:
             color = self.red
 
@@ -468,7 +499,6 @@ class QuizUI:
         )
 
         if remaining_width > 0:
-
             pygame.draw.rect(
                 screen,
                 color,
@@ -507,17 +537,10 @@ class QuizUI:
             self.pink
         )
 
-        screen.blit(
-            combo_text,
-            (90, 235)
-        )
-
+        screen.blit(combo_text, (90, 235))
         screen.blit(
             multiplier_text,
-            (
-                SCREEN_WIDTH - 145,
-                235
-            )
+            (SCREEN_WIDTH - 145, 235)
         )
 
     # --------------------------------------------------
@@ -552,11 +575,8 @@ class QuizUI:
                 font.size(test_line)[0] <= max_width
                 or not current_line
             ):
-
                 current_line = test_line
-
             else:
-
                 lines.append(current_line)
                 current_line = character
 
@@ -578,7 +598,6 @@ class QuizUI:
             )
 
             screen.blit(surface, rect)
-
             y += font.get_linesize() + line_spacing
 
         return y
@@ -619,12 +638,10 @@ class QuizUI:
 
                 if answer == game.correct_answer:
                     border_color = self.green
-
                 elif answer == game.selected_answer:
                     border_color = self.red
 
             elif rect.collidepoint(mouse_pos):
-
                 color = self.button_hover
                 border_color = self.gold
 
@@ -643,8 +660,6 @@ class QuizUI:
                 border_radius=8
             )
 
-            # Small decorative corner marks
-
             pygame.draw.line(
                 screen,
                 self.gold,
@@ -661,18 +676,83 @@ class QuizUI:
                 1
             )
 
-            text = self.answer_font.render(
-                answer,
-                True,
-                self.white
-            )
+            # Wrap long answers and reduce the font slightly when needed.
+            if answer:
+                max_text_width = rect.width - 36
+                max_text_height = rect.height - 16
 
-            screen.blit(
-                text,
-                text.get_rect(
-                    center=rect.center
-                )
-            )
+                chosen_font = self.answer_font
+                chosen_lines = []
+
+                for font_size in range(22, 14, -1):
+
+                    candidate_font = pygame.font.Font(
+                        self.font_path,
+                        font_size
+                    )
+
+                    lines = []
+                    current_line = ""
+
+                    for word in answer.split():
+
+                        test_line = (
+                            current_line + " " + word
+                            if current_line else word
+                        )
+
+                        if candidate_font.size(test_line)[0] <= max_text_width:
+                            current_line = test_line
+                        else:
+                            if current_line:
+                                lines.append(current_line)
+
+                            # Split exceptionally long words safely.
+                            if candidate_font.size(word)[0] > max_text_width:
+                                part = ""
+
+                                for char in word:
+                                    if candidate_font.size(part + char)[0] > max_text_width:
+                                        if part:
+                                            lines.append(part)
+                                        part = char
+                                    else:
+                                        part += char
+
+                                current_line = part
+                            else:
+                                current_line = word
+
+                    if current_line:
+                        lines.append(current_line)
+
+                    line_height = candidate_font.get_linesize()
+                    total_height = len(lines) * line_height
+
+                    chosen_font = candidate_font
+                    chosen_lines = lines
+
+                    if total_height <= max_text_height:
+                        break
+
+                line_height = chosen_font.get_linesize()
+                total_height = len(chosen_lines) * line_height
+                text_y = rect.centery - total_height // 2
+
+                for line in chosen_lines:
+
+                    text_surface = chosen_font.render(
+                        line,
+                        True,
+                        self.white
+                    )
+
+                    text_rect = text_surface.get_rect(
+                        center=(rect.centerx, text_y + line_height // 2)
+                    )
+
+                    screen.blit(text_surface, text_rect)
+                    text_y += line_height
 
     # --------------------------------------------------
     # RESULT AND EXPLANATION
@@ -684,17 +764,12 @@ class QuizUI:
             return
 
         if game.answer_result:
-
             message = "CORRECT!"
             color = self.green
-
         elif game.timed_out:
-
             message = "TIME'S UP!"
             color = self.red
-
         else:
-
             message = "INCORRECT!"
             color = self.red
 
@@ -772,9 +847,7 @@ class QuizUI:
 
         mouse_pos = pygame.mouse.get_pos()
 
-        hovered = self.next_button.collidepoint(
-            mouse_pos
-        )
+        hovered = self.next_button.collidepoint(mouse_pos)
 
         color = (
             self.button_hover
@@ -811,10 +884,421 @@ class QuizUI:
 
         screen.blit(
             text,
-            text.get_rect(
-                center=self.next_button.center
-            )
+            text.get_rect(center=self.next_button.center)
         )
+
+    # --------------------------------------------------
+    # READING TEXT WRAPPING AND SCROLL
+    # --------------------------------------------------
+
+    def wrap_reading_text(self, text, font, max_width):
+
+        lines = []
+
+        for paragraph in text.split("\n"):
+
+            if not paragraph.strip():
+                lines.append("")
+                continue
+
+            words = paragraph.split()
+            current_line = ""
+
+            for word in words:
+
+                test_line = (
+                    current_line + " " + word
+                    if current_line else word
+                )
+
+                if font.size(test_line)[0] <= max_width:
+                    current_line = test_line
+                else:
+
+                    if current_line:
+                        lines.append(current_line)
+
+                    # Handle an unusually long word without overflowing.
+                    if font.size(word)[0] > max_width:
+
+                        part = ""
+
+                        for char in word:
+
+                            if font.size(part + char)[0] > max_width:
+                                if part:
+                                    lines.append(part)
+                                part = char
+                            else:
+                                part += char
+
+                        current_line = part
+
+                    else:
+                        current_line = word
+
+            if current_line:
+                lines.append(current_line)
+
+            lines.append("")
+
+        if lines and lines[-1] == "":
+            lines.pop()
+
+        return lines
+
+    def get_reading_max_scroll(self, game):
+
+        viewport = self.reading_viewport
+
+        lines = self.wrap_reading_text(
+            game.passage_text,
+            self.info_font,
+            viewport.width - 45
+        )
+
+        line_height = self.info_font.get_linesize() + 9
+        content_height = len(lines) * line_height
+
+        return max(
+            0,
+            content_height - viewport.height + 20
+        )
+
+    # --------------------------------------------------
+    # READING VISUAL NOVEL SCREEN
+    # --------------------------------------------------
+
+    def load_reading_image(self, game):
+
+        image_path = game.passage_image
+        if not image_path:
+            self.reading_image = None
+            self.reading_image_path = None
+            return
+
+        if image_path == self.reading_image_path and self.reading_image is not None:
+            return
+
+        self.reading_image_path = image_path
+        full_path = Path(__file__).parent / image_path
+
+        try:
+            self.reading_image = pygame.image.load(str(full_path)).convert()
+        except (pygame.error, OSError):
+            self.reading_image = None
+
+    def draw_reading_artwork(self, screen, game):
+
+        rect = self.reading_image_rect
+        self.load_reading_image(game)
+
+        # Artwork frame and dark backing.
+        pygame.draw.rect(
+            screen, (30, 20, 47), rect, border_radius=12
+        )
+
+        if self.reading_image is not None:
+            # CONTAIN, never crop: preserve the complete landscape illustration.
+            image = self.reading_image
+            source_width, source_height = image.get_size()
+            scale = min(
+                rect.width / source_width,
+                rect.height / source_height
+            )
+            draw_width = max(1, int(source_width * scale))
+            draw_height = max(1, int(source_height * scale))
+            image = pygame.transform.smoothscale(
+                image, (draw_width, draw_height)
+            )
+            image_rect = image.get_rect(center=rect.center)
+            screen.blit(image, image_rect)
+        else:
+            placeholder = self.title_font.render(
+                game.passage_character or "Touhou", True, self.gray
+            )
+            screen.blit(
+                placeholder,
+                placeholder.get_rect(center=rect.center)
+            )
+
+        # Elegant frame over the illustration.
+        pygame.draw.rect(
+            screen, self.gold, rect, width=2, border_radius=12
+        )
+
+        name_panel = pygame.Rect(
+            rect.left + 12,
+            rect.bottom - 58,
+            rect.width - 24,
+            42
+        )
+        overlay = pygame.Surface(name_panel.size, pygame.SRCALPHA)
+        overlay.fill((18, 13, 35, 205))
+        screen.blit(overlay, name_panel.topleft)
+        pygame.draw.rect(
+            screen, self.pink, name_panel, width=1, border_radius=6
+        )
+
+        name = self.info_font.render(
+            game.passage_character or "",
+            True,
+            self.white
+        )
+        screen.blit(name, name.get_rect(center=name_panel.center))
+
+    def draw_reading_text_panel(self, screen, game):
+
+        viewport = self.reading_viewport
+        pygame.draw.rect(
+            screen, (29, 20, 48), viewport, border_radius=10
+        )
+        pygame.draw.rect(
+            screen, (135, 75, 105), viewport,
+            width=2, border_radius=10
+        )
+
+        inner_width = viewport.width - 48
+        lines = self.wrap_reading_text(
+            game.passage_text or "",
+            self.info_font,
+            inner_width
+        )
+        line_height = self.info_font.get_linesize() + 8
+        content_height = len(lines) * line_height
+        max_scroll = max(0, content_height - viewport.height + 38)
+        self.reading_scroll = max(0, min(self.reading_scroll, max_scroll))
+
+        old_clip = screen.get_clip()
+        screen.set_clip(viewport.inflate(-12, -10))
+
+        y = viewport.top + 20 - self.reading_scroll
+        for line in lines:
+            if line:
+                surface = self.info_font.render(
+                    line, True, self.white
+                )
+                screen.blit(surface, (viewport.left + 22, y))
+            y += line_height
+
+        screen.set_clip(old_clip)
+
+        # Scrollbar.
+        track = pygame.Rect(
+            viewport.right - 14,
+            viewport.top + 12,
+            5,
+            viewport.height - 24
+        )
+        pygame.draw.rect(
+            screen, (65, 48, 75), track, border_radius=3
+        )
+
+        if max_scroll > 0:
+            thumb_height = max(
+                28,
+                int(track.height * viewport.height / content_height)
+            )
+            thumb_y = track.top + int(
+                (track.height - thumb_height)
+                * self.reading_scroll / max_scroll
+            )
+            pygame.draw.rect(
+                screen,
+                self.gold,
+                (track.left, thumb_y, track.width, thumb_height),
+                border_radius=3
+            )
+
+    def draw_reading_button(self, screen, rect, label):
+
+        hovered = rect.collidepoint(pygame.mouse.get_pos())
+        fill = self.button_hover if hovered else self.button_color
+        border = self.gold if hovered else self.pink
+
+        pygame.draw.rect(screen, fill, rect, border_radius=8)
+        pygame.draw.rect(
+            screen, border, rect, width=2, border_radius=8
+        )
+
+        text = self.answer_font.render(label, True, self.white)
+        screen.blit(text, text.get_rect(center=rect.center))
+
+    def draw_reading_answers(self, screen, game):
+
+        mouse_pos = pygame.mouse.get_pos()
+
+        for button in self.reading_answer_buttons:
+            rect = button["rect"]
+            answer = button["answer"]
+
+            fill = self.button_color
+            border = (145, 75, 100)
+
+            if game.answer_result is not None:
+                if answer == game.correct_answer:
+                    border = self.green
+                elif answer == game.selected_answer:
+                    border = self.red
+            elif rect.collidepoint(mouse_pos):
+                fill = self.button_hover
+                border = self.gold
+
+            pygame.draw.rect(screen, fill, rect, border_radius=8)
+            pygame.draw.rect(
+                screen, border, rect, width=2, border_radius=8
+            )
+
+            # Word-wrap the answer to keep every character inside its card.
+            font = self.answer_font
+            lines = []
+            for size in range(22, 14, -1):
+                candidate = pygame.font.Font(self.font_path, size)
+                candidate_lines = []
+                current = ""
+                for word in answer.split():
+                    test = f"{current} {word}" if current else word
+                    if candidate.size(test)[0] <= rect.width - 30:
+                        current = test
+                    else:
+                        if current:
+                            candidate_lines.append(current)
+                        current = word
+                if current:
+                    candidate_lines.append(current)
+                font = candidate
+                lines = candidate_lines
+                if len(lines) * font.get_linesize() <= rect.height - 12:
+                    break
+
+            line_height = font.get_linesize()
+            y = rect.centery - (len(lines) * line_height) // 2
+            for line in lines:
+                surface = font.render(line, True, self.white)
+                screen.blit(
+                    surface,
+                    surface.get_rect(center=(rect.centerx, y + line_height // 2))
+                )
+                y += line_height
+
+    def draw_reading_quiz_panel(self, screen, game):
+
+        question_rect = self.reading_question_rect
+        pygame.draw.rect(
+            screen, (38, 26, 58), question_rect, border_radius=8
+        )
+        pygame.draw.rect(
+            screen, self.gold, question_rect,
+            width=1, border_radius=8
+        )
+
+        self.draw_wrapped_text(
+            screen,
+            game.question,
+            self.question_font,
+            self.white,
+            question_rect.centerx,
+            question_rect.centery,
+            question_rect.width - 28,
+            line_spacing=1
+        )
+
+        if game.answer_result is None:
+            self.draw_reading_answers(screen, game)
+        else:
+            if game.answer_result:
+                message = f"CORRECT!  +{game.last_points} POINTS"
+                color = self.green
+            elif game.timed_out:
+                message = "TIME'S UP!"
+                color = self.red
+            else:
+                message = f"INCORRECT!  Answer: {game.correct_answer}"
+                color = self.red
+
+            feedback = self.answer_font.render(message, True, color)
+            feedback_rect = feedback.get_rect(
+                center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT - 82)
+            )
+            screen.blit(feedback, feedback_rect)
+            self.draw_reading_button(
+                screen,
+                self.reading_next_button,
+                "NEXT QUESTION"
+            )
+
+    def draw_reading_intro(self, screen, game):
+        """Show the visual-novel reading page before its first question."""
+
+        self.draw_reading_scene(screen, game, show_question=False)
+        button = pygame.Rect(
+            SCREEN_WIDTH // 2 - 125,
+            SCREEN_HEIGHT - 68,
+            250,
+            42
+        )
+        self.reading_continue_button = button
+        self.draw_reading_button(screen, button, "START QUESTIONS")
+
+    def draw_reading_scene(self, screen, game, show_question=True):
+
+        if self.current_reading_title != game.passage_title:
+            self.current_reading_title = game.passage_title
+            self.reading_scroll = 0
+
+        self.draw_panel(screen)
+
+        brand = self.brand_font.render(
+            "READING COMPREHENSION", True, self.gold
+        )
+        screen.blit(
+            brand,
+            brand.get_rect(center=(SCREEN_WIDTH // 2, 38))
+        )
+
+        title = self.title_font.render(
+            game.passage_title or "Reading", True, self.white
+        )
+        # Fit long passage titles to the available screen width.
+        if title.get_width() > SCREEN_WIDTH - 120:
+            title = pygame.transform.smoothscale(
+                title,
+                (SCREEN_WIDTH - 120, title.get_height())
+            )
+        screen.blit(
+            title,
+            title.get_rect(center=(SCREEN_WIDTH // 2, 78))
+        )
+
+        self.draw_reading_artwork(screen, game)
+        self.draw_reading_text_panel(screen, game)
+
+        if show_question:
+            self.draw_reading_quiz_panel(screen, game)
+
+            # Compact timer and progress details in the top-right corner.
+            status = self.small_font.render(
+                f"Q {game.question_number}/{game.total_questions}   "
+                f"{game.time_remaining:.1f}s   SCORE {game.score}",
+                True,
+                self.cyan
+            )
+            screen.blit(
+                status,
+                status.get_rect(
+                    center=(SCREEN_WIDTH // 2, 119)
+                )
+            )
+        else:
+            hint = self.small_font.render(
+                "SCROLL TO READ THE STORY", True, self.gray
+            )
+            screen.blit(
+                hint,
+                hint.get_rect(
+                    midbottom=(SCREEN_WIDTH // 2, SCREEN_HEIGHT - 82)
+                )
+            )
 
     # --------------------------------------------------
     # MAIN DRAW
@@ -823,6 +1307,13 @@ class QuizUI:
     def draw(self, screen, game):
 
         if game.finished:
+            return
+
+        if game.is_reading:
+            if game.reading_intro:
+                self.draw_reading_intro(screen, game)
+            else:
+                self.draw_reading_scene(screen, game, show_question=True)
             return
 
         self.draw_panel(screen)
@@ -842,33 +1333,60 @@ class QuizUI:
 
     def handle_event(self, event, game):
 
+        if game.finished:
+            return None
+
+        if game.is_reading:
+
+            if event.type == pygame.MOUSEWHEEL:
+                mouse_pos = pygame.mouse.get_pos()
+                if self.reading_viewport.collidepoint(mouse_pos):
+                    max_scroll = self.get_reading_max_scroll(game)
+                    self.reading_scroll -= (
+                        event.y * self.reading_scroll_speed
+                    )
+                    self.reading_scroll = max(
+                        0, min(max_scroll, self.reading_scroll)
+                    )
+                return None
+
+            if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
+                return None
+
+            if game.reading_intro:
+                if self.reading_continue_button.collidepoint(event.pos):
+                    return {"action": "continue_reading"}
+                return None
+
+            if game.answer_result is None:
+                for button in self.reading_answer_buttons:
+                    if button["rect"].collidepoint(event.pos):
+                        return {
+                            "action": "answer",
+                            "answer": button["answer"]
+                        }
+            else:
+                if self.reading_next_button.collidepoint(event.pos):
+                    return {"action": "next"}
+
+            return None
+
         if event.type != pygame.MOUSEBUTTONDOWN:
             return None
 
         if event.button != 1:
             return None
 
-        if game.finished:
-            return None
-
         if game.answer_result is None:
-
             for button in self.answer_buttons:
-
                 if button["rect"].collidepoint(event.pos):
-
                     return {
                         "action": "answer",
                         "answer": button["answer"]
                     }
-
         else:
-
             if self.next_button.collidepoint(event.pos):
-
-                return {
-                    "action": "next"
-                }
+                return {"action": "next"}
 
         return None
 
@@ -878,11 +1396,10 @@ class QuizUI:
 
     def update_answers(self, game):
 
-        for i, button in enumerate(
-            self.answer_buttons
-        ):
+        for buttons in (self.answer_buttons, self.reading_answer_buttons):
+            for i, button in enumerate(buttons):
+                if i < len(game.answers):
+                    button["answer"] = game.answers[i]
+                else:
+                    button["answer"] = ""
 
-            if i < len(game.answers):
-                button["answer"] = game.answers[i]
-            else:
-                button["answer"] = ""

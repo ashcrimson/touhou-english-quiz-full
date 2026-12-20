@@ -784,6 +784,252 @@ EXERCISES = {
 
 
 # ==================================================
+# READING COMPREHENSION
+# ==================================================
+
+READING_PASSAGES = [
+
+    # ==================================================
+    # REIMU HAKUREI - THE MISSING OFFERING
+    # ==================================================
+
+    {
+        "id": "missing_offering",
+        "title": "The Missing Offering",
+        "character": "Reimu Hakurei",
+        "image": "assets/images/characters/reading_reimu.png",
+
+        "text": (
+            "One sunny morning, Reimu Hakurei was cleaning "
+            "the Hakurei Shrine. She noticed that the offering "
+            "box was almost empty. Usually, visitors left coins "
+            "and small gifts there, but today something strange "
+            "had happened.\n\n"
+
+            "Reimu found a few rice crumbs near the stairs. "
+            "She followed them into the forest and discovered "
+            "three little fairies having a picnic. The fairies "
+            "had taken some rice from the shrine because they "
+            "were hungry.\n\n"
+
+            "Reimu was angry at first, but the fairies apologized. "
+            "They promised to bring food from the forest next time. "
+            "Reimu returned to the shrine and decided to prepare "
+            "some tea. After all, even shrine maidens need a break!"
+        ),
+
+        "questions": [
+
+            make_question(
+                "Why was Reimu cleaning the shrine?",
+                [
+                    "Because she wanted to find a fairy.",
+                    "Because she was doing her usual work.",
+                    "Because she was looking for treasure.",
+                    "Because the shrine was going to close."
+                ],
+                "Because she was doing her usual work.",
+                "神社を掃除するのは霊夢の日課です。",
+                "easy"
+            ),
+
+            make_question(
+                "What did Reimu find near the stairs?",
+                [
+                    "Some gold coins.",
+                    "A lost book.",
+                    "Rice crumbs.",
+                    "A broken umbrella."
+                ],
+                "Rice crumbs.",
+                "階段の近くにお米の食べかすがありました。",
+                "normal"
+            ),
+
+            make_question(
+                "Why did the fairies take the rice?",
+                [
+                    "They wanted to sell it.",
+                    "They were hungry.",
+                    "Reimu had given it to them.",
+                    "They wanted to trick the villagers."
+                ],
+                "They were hungry.",
+                "妖精たちはお腹が空いていたので、お米を持っていきました。",
+                "hard"
+            )
+        ]
+    },
+
+    # ==================================================
+    # MARISA KIRISAME - THE STOLEN GRIMOIRE
+    # ==================================================
+
+    {
+        "id": "stolen_grimoire",
+        "title": "The Stolen Grimoire",
+        "character": "Marisa Kirisame",
+        "image": "assets/images/characters/reading_marisa.png",
+
+        "text": (
+            "Marisa Kirisame loved collecting magical books. "
+            "Her house was full of strange objects, potions, "
+            "and old grimoires. One afternoon, she discovered "
+            "that her favorite spellbook was missing.\n\n"
+
+            "She searched under her bed, inside her closet, "
+            "and even behind a pile of mushrooms. The book "
+            "was nowhere to be found.\n\n"
+
+            "Suddenly, she noticed a small trail of purple "
+            "feathers on the floor. The feathers led outside "
+            "and ended near a large tree. There, a crow was "
+            "sitting on a branch with the spellbook in its beak.\n\n"
+
+            "Marisa laughed and flew toward the bird on her broom. "
+            "The crow dropped the book and escaped. Marisa caught "
+            "it just in time.\n\n"
+
+            "\"Next time, I'll keep my books in a safer place!\" "
+            "she said."
+        ),
+
+        "questions": [
+
+            make_question(
+                "What does Marisa love collecting?",
+                [
+                    "Magical books.",
+                    "Colorful flowers.",
+                    "Small animals.",
+                    "Old clothes."
+                ],
+                "Magical books.",
+                "魔理沙は魔法の本を集めるのが大好きです。",
+                "easy"
+            ),
+
+            make_question(
+                "What did Marisa find near the large tree?",
+                [
+                    "A group of fairies.",
+                    "A magical potion.",
+                    "A crow holding her spellbook.",
+                    "A lost broom."
+                ],
+                "A crow holding her spellbook.",
+                "大きな木の枝に、本をくわえたカラスがいました。",
+                "normal"
+            ),
+
+            make_question(
+                "How did Marisa discover where her book was?",
+                [
+                    "She asked Reimu for help.",
+                    "She followed a trail of purple feathers.",
+                    "She used a magic spell to find it.",
+                    "The crow brought it back to her house."
+                ],
+                "She followed a trail of purple feathers.",
+                "床に落ちていた紫色の羽をたどって、本の場所を見つけました。",
+                "hard"
+            )
+        ]
+    },
+
+    # ==================================================
+    # SAKUYA IZAYOI - A BUSY DAY AT THE MANSION
+    # ==================================================
+
+    {
+        "id": "busy_day_mansion",
+        "title": "A Busy Day at the Scarlet Devil Mansion",
+        "character": "Sakuya Izayoi",
+        "image": "assets/images/characters/reading_sakuya.png",
+
+        "text": (
+            "Sakuya Izayoi was preparing for an important tea "
+            "party at the Scarlet Devil Mansion. Remilia Scarlet "
+            "had invited several guests, so everything had to "
+            "be perfect.\n\n"
+
+            "Sakuya cleaned the dining room, prepared the tea, "
+            "and arranged the cakes on a silver plate. She was "
+            "very busy, but she never complained.\n\n"
+
+            "Just before the guests arrived, she noticed that "
+            "one of the cakes was missing. She looked around "
+            "the room and found a few crumbs near the window.\n\n"
+
+            "Then she heard a strange sound from the garden. "
+            "It was Flandre, Remilia's younger sister, eating "
+            "the missing cake.\n\n"
+
+            "Sakuya smiled politely and brought another cake "
+            "from the kitchen. The tea party started on time, "
+            "and nobody noticed the little incident."
+        ),
+
+        "questions": [
+
+            make_question(
+                "Who invited the guests to the tea party?",
+                [
+                    "Sakuya.",
+                    "Reimu.",
+                    "Marisa.",
+                    "Remilia."
+                ],
+                "Remilia.",
+                "レミリアがゲストをお茶会に招待しました。",
+                "easy"
+            ),
+
+            make_question(
+                "Where did Sakuya find the missing cake?",
+                [
+                    "In the kitchen.",
+                    "In the garden.",
+                    "Under the table.",
+                    "Near the front door."
+                ],
+                "In the garden.",
+                "庭でフランドールがケーキを食べていました。",
+                "normal"
+            ),
+
+            make_question(
+                "Why did nobody notice the missing cake?",
+                [
+                    "Sakuya prepared another one before the party started.",
+                    "Flandre returned the cake to the table.",
+                    "Remilia canceled the tea party.",
+                    "The guests arrived late."
+                ],
+                "Sakuya prepared another one before the party started.",
+                "咲夜が新しいケーキを用意したので、誰も気づきませんでした。",
+                "hard"
+            )
+,
+
+            make_question(
+                "What was Sakuya arranging on a silver plate?",
+                [
+                    "The cups.",
+                    "The flowers.",
+                    "The cakes.",
+                    "The invitations."
+                ],
+                "The cakes.",
+                "咲夜は銀の皿にケーキを並べていました。",
+                "easy"
+            )
+        ]
+    }
+]
+
+
+# ==================================================
 # QUESTION SELECTION
 # ==================================================
 
