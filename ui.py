@@ -127,6 +127,10 @@ class QuizUI:
         self.reading_scroll = 0
         self.reading_scroll_speed = 35
         self.current_reading_title = None
+
+        # Touch dragging support for Android / Pygbag.
+        self.reading_touch_active = False
+        self.reading_touch_last_y = 0
         self.reading_image_path = None
         self.reading_image = None
         self.reading_answer_buttons = []
@@ -1338,8 +1342,10 @@ class QuizUI:
 
         if game.is_reading:
 
+            # Desktop mouse wheel.
             if event.type == pygame.MOUSEWHEEL:
                 mouse_pos = pygame.mouse.get_pos()
+
                 if self.reading_viewport.collidepoint(mouse_pos):
                     max_scroll = self.get_reading_max_scroll(game)
                     self.reading_scroll -= (
@@ -1350,7 +1356,44 @@ class QuizUI:
                     )
                 return None
 
-            if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
+            # Android / Pygbag touch scrolling.
+            # Finger positions are normalized from 0.0 to 1.0.
+            if event.type == pygame.FINGERDOWN:
+                touch_pos = (
+                    int(event.x * SCREEN_WIDTH),
+                    int(event.y * SCREEN_HEIGHT)
+                )
+
+                if self.reading_viewport.collidepoint(touch_pos):
+                    self.reading_touch_active = True
+                    self.reading_touch_last_y = touch_pos[1]
+
+                return None
+
+            if event.type == pygame.FINGERMOTION:
+                if self.reading_touch_active:
+                    touch_y = int(event.y * SCREEN_HEIGHT)
+                    delta_y = touch_y - self.reading_touch_last_y
+                    max_scroll = self.get_reading_max_scroll(game)
+
+                    # Moving the finger up scrolls down through the passage.
+                    self.reading_scroll -= delta_y
+                    self.reading_scroll = max(
+                        0, min(max_scroll, self.reading_scroll)
+                    )
+                    self.reading_touch_last_y = touch_y
+
+                return None
+
+            if event.type == pygame.FINGERUP:
+                self.reading_touch_active = False
+                return None
+
+            # Mouse clicks (desktop and Pygbag mouse emulation).
+            if event.type != pygame.MOUSEBUTTONDOWN:
+                return None
+
+            if event.button != 1:
                 return None
 
             if game.reading_intro:
@@ -1389,10 +1432,6 @@ class QuizUI:
                 return {"action": "next"}
 
         return None
-
-    # --------------------------------------------------
-    # UPDATE BUTTON ANSWERS
-    # --------------------------------------------------
 
     def update_answers(self, game):
 
