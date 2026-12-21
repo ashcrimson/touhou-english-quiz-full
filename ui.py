@@ -1,4 +1,5 @@
 import pygame
+import random
 from pathlib import Path
 
 from settings import SCREEN_WIDTH, SCREEN_HEIGHT
@@ -131,6 +132,11 @@ class QuizUI:
         # Touch dragging support for Android / Pygbag.
         self.reading_touch_active = False
         self.reading_touch_last_y = 0
+
+        # Confetti particles shown after a correct answer.
+        self.confetti_particles = []
+        self.miss_particles = []
+        self.miss_effect_age = 0
         self.reading_image_path = None
         self.reading_image = None
         self.reading_answer_buttons = []
@@ -1308,6 +1314,116 @@ class QuizUI:
     # MAIN DRAW
     # --------------------------------------------------
 
+    def start_confetti(self):
+        """Create a short celebratory confetti burst."""
+        colors = [
+            self.pink, self.cyan, self.gold, self.green,
+            (190, 145, 255), (255, 225, 130), (255, 255, 255)
+        ]
+        self.confetti_particles = []
+        origin_x = SCREEN_WIDTH // 2
+        origin_y = SCREEN_HEIGHT // 2
+
+        for _ in range(95):
+            self.confetti_particles.append({
+                "x": float(origin_x + random.randint(-90, 90)),
+                "y": float(origin_y + random.randint(-45, 45)),
+                "vx": random.uniform(-5.5, 5.5),
+                "vy": random.uniform(-9.0, -2.5),
+                "gravity": random.uniform(0.16, 0.27),
+                "size": random.randint(4, 8),
+                "angle": random.uniform(0, 360),
+                "spin": random.uniform(-12, 12),
+                "life": random.randint(48, 78),
+                "color": random.choice(colors),
+            })
+
+    def start_miss_effect(self):
+        """Create a brief red impact burst when an answer is incorrect."""
+        self.miss_particles = []
+        self.miss_effect_age = 0
+        origin_x = SCREEN_WIDTH // 2
+        origin_y = SCREEN_HEIGHT // 2
+        colors = [self.red, (255, 145, 105), (255, 205, 120), (190, 75, 110)]
+
+        for _ in range(34):
+            angle = random.uniform(0, 6.28318)
+            speed = random.uniform(2.0, 7.0)
+            self.miss_particles.append({
+                "x": float(origin_x),
+                "y": float(origin_y),
+                "vx": __import__("math").cos(angle) * speed,
+                "vy": __import__("math").sin(angle) * speed,
+                "gravity": 0.12,
+                "life": random.randint(22, 38),
+                "size": random.randint(2, 5),
+                "color": random.choice(colors),
+            })
+
+    def draw_miss_effect(self, screen):
+        """Draw a quick impact ring and red/orange sparks."""
+        if not self.miss_particles:
+            return
+
+        self.miss_effect_age += 1
+        age = self.miss_effect_age
+        if age < 18:
+            radius = 12 + age * 5
+            alpha = max(0, 220 - age * 12)
+            ring = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
+            pygame.draw.circle(
+                ring, (255, 105, 125, alpha),
+                (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2), radius, 3
+            )
+            screen.blit(ring, (0, 0))
+
+        alive = []
+        for particle in self.miss_particles:
+            particle["x"] += particle["vx"]
+            particle["y"] += particle["vy"]
+            particle["vy"] += particle["gravity"]
+            particle["life"] -= 1
+            if particle["life"] <= 0:
+                continue
+
+            size = particle["size"]
+            x, y = int(particle["x"]), int(particle["y"])
+            pygame.draw.line(
+                screen, particle["color"],
+                (x, y), (x - int(particle["vx"] * 1.8), y - int(particle["vy"] * 1.8)),
+                max(1, size // 2)
+            )
+            alive.append(particle)
+
+        self.miss_particles = alive
+
+    def draw_confetti(self, screen):
+        """Update and draw confetti; called once per rendered frame."""
+        if not self.confetti_particles:
+            return
+
+        alive = []
+        for particle in self.confetti_particles:
+            particle["x"] += particle["vx"]
+            particle["y"] += particle["vy"]
+            particle["vy"] += particle["gravity"]
+            particle["angle"] += particle["spin"]
+            particle["life"] -= 1
+
+            if particle["life"] <= 0 or particle["y"] > SCREEN_HEIGHT + 20:
+                continue
+
+            # Rotating little rectangles give the pieces a paper-confetti look.
+            size = particle["size"]
+            piece = pygame.Surface((size * 2, size), pygame.SRCALPHA)
+            pygame.draw.rect(piece, particle["color"], (0, 0, size * 2, size))
+            rotated = pygame.transform.rotate(piece, particle["angle"])
+            rect = rotated.get_rect(center=(int(particle["x"]), int(particle["y"])))
+            screen.blit(rotated, rect)
+            alive.append(particle)
+
+        self.confetti_particles = alive
+
     def draw(self, screen, game):
 
         if game.finished:
@@ -1318,6 +1434,8 @@ class QuizUI:
                 self.draw_reading_intro(screen, game)
             else:
                 self.draw_reading_scene(screen, game, show_question=True)
+            self.draw_confetti(screen)
+            self.draw_miss_effect(screen)
             return
 
         self.draw_panel(screen)
@@ -1330,6 +1448,8 @@ class QuizUI:
         self.draw_answers(screen, game)
         self.draw_result(screen, game)
         self.draw_next_button(screen, game)
+        self.draw_confetti(screen)
+        self.draw_miss_effect(screen)
 
     # --------------------------------------------------
     # INPUT

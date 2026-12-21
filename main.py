@@ -12,6 +12,7 @@ from results import ResultsScreen
 BASE_DIR = Path(__file__).parent
 AUDIO_DIR = BASE_DIR / "assets" / "audio"
 FONT_DIR = BASE_DIR / "assets" / "fonts"
+IMAGE_DIR = BASE_DIR / "assets" / "images"
 FONT_PATH = FONT_DIR / "NotoSansCJKjp-Regular.otf"
 MUSIC_START_SECONDS = 3.0
 
@@ -37,6 +38,25 @@ YELLOW = (255, 220, 80)
 title_font = pygame.font.Font(str(FONT_PATH), 38)
 info_font = pygame.font.Font(str(FONT_PATH), 20)
 small_font = pygame.font.Font(str(FONT_PATH), 17)
+cover_button_font = pygame.font.Font(str(FONT_PATH), 25)
+
+
+def load_cover(filename):
+    """Load a full-screen section illustration."""
+    path = IMAGE_DIR / filename
+    try:
+        image = pygame.image.load(str(path)).convert()
+        return pygame.transform.smoothscale(
+            image, (SCREEN_WIDTH, SCREEN_HEIGHT)
+        )
+    except (pygame.error, FileNotFoundError) as error:
+        print(f"Could not load section cover ({path}): {error}")
+        return None
+
+
+VOCABULARY_COVER = load_cover("vocabulary.png")
+READING_COVER = load_cover("reading.png")
+
 
 audio_ready = False
 sounds = {}
@@ -113,6 +133,52 @@ def draw_panel():
         width=2,
         border_radius=22
     )
+
+
+def draw_section_cover(cover):
+    """Draw a section splash screen and its CONTINUE button."""
+    if cover is not None:
+        screen.blit(cover, (0, 0))
+    else:
+        screen.fill(BACKGROUND)
+
+    # Keep the button legible without hiding the artwork.
+    button_width = min(270, SCREEN_WIDTH - 40)
+    button_height = 62
+    button_rect = pygame.Rect(
+        SCREEN_WIDTH - button_width - 28,
+        SCREEN_HEIGHT - button_height - 24,
+        button_width,
+        button_height
+    )
+
+    pygame.draw.rect(
+        screen, (28, 15, 48, 225), button_rect, border_radius=16
+    )
+    pygame.draw.rect(
+        screen, PINK, button_rect, width=3, border_radius=16
+    )
+
+    label = cover_button_font.render("CONTINUE", True, WHITE)
+    screen.blit(label, label.get_rect(center=button_rect.center))
+    return button_rect
+
+
+def cover_continue_event(event, button_rect):
+    """Accept keyboard, mouse and touch input on the cover screen."""
+    if event.type == pygame.KEYDOWN and event.key in (
+        pygame.K_SPACE, pygame.K_RETURN
+    ):
+        return True
+
+    if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        return button_rect.collidepoint(event.pos)
+
+    if event.type == pygame.FINGERUP:
+        touch_pos = (int(event.x * SCREEN_WIDTH), int(event.y * SCREEN_HEIGHT))
+        return button_rect.collidepoint(touch_pos)
+
+    return False
 
 
 def draw_help():
@@ -218,7 +284,7 @@ async def main():
                     play_sound("flip")
                     start_game()
                     timeout_sound_played = False
-                    game_state = "game"
+                    game_state = "vocabulary_cover"
 
                 elif action == "help":
                     play_sound("flip")
@@ -227,6 +293,16 @@ async def main():
 
             elif game_state == "help":
                 pass
+
+            elif game_state == "vocabulary_cover":
+                if cover_continue_event(event, vocabulary_button_rect):
+                    play_sound("flip")
+                    game_state = "game"
+
+            elif game_state == "reading_cover":
+                if cover_continue_event(event, reading_button_rect):
+                    play_sound("flip")
+                    game_state = "game"
 
             elif game_state == "game":
                 action = quiz_ui.handle_event(event, game)
@@ -241,8 +317,10 @@ async def main():
 
                             if game.answer_result:
                                 play_sound("correct")
+                                quiz_ui.start_confetti()
                             else:
                                 play_sound("miss")
+                                quiz_ui.start_miss_effect()
 
                     elif action["action"] == "continue_reading":
                         game.continue_reading()
@@ -259,6 +337,10 @@ async def main():
                                 quiz_ui.update_answers(game)
                                 timeout_sound_played = False
                                 play_sound("flip")
+                                if game.question_number == 11 and game.is_reading:
+                                    game_state = "reading_cover"
+                                if game.question_number == 11 and game.is_reading:
+                                    game_state = "reading_cover"
 
                 # Keyboard shortcuts: continue a passage or advance an answered question.
                 if (
@@ -288,7 +370,7 @@ async def main():
                     play_sound("flip")
                     start_game()
                     timeout_sound_played = False
-                    game_state = "game"
+                    game_state = "vocabulary_cover"
 
                 elif action == "menu":
                     play_music("Main Menu Theme.ogg")
@@ -304,6 +386,12 @@ async def main():
         if game_state == "menu":
             menu.update()
             menu.draw(screen)
+
+        elif game_state == "vocabulary_cover":
+            vocabulary_button_rect = draw_section_cover(VOCABULARY_COVER)
+
+        elif game_state == "reading_cover":
+            reading_button_rect = draw_section_cover(READING_COVER)
 
         elif game_state == "help":
             draw_help()
