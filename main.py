@@ -16,6 +16,11 @@ IMAGE_DIR = BASE_DIR / "assets" / "images"
 FONT_PATH = FONT_DIR / "NotoSansCJKjp-Regular.otf"
 MUSIC_START_SECONDS = 3.0
 
+# All quiz questions advance automatically after showing feedback.
+# Set AUTO_ADVANCE_QUESTIONS to False to require the NEXT QUESTION button.
+AUTO_ADVANCE_QUESTIONS = True
+AUTO_ADVANCE_DELAY = 1.2  # seconds
+
 pygame.display.init()
 pygame.font.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -251,6 +256,28 @@ async def main():
     game_state = "menu"
     music_started = False
     timeout_sound_played = False
+    answer_feedback_started = None
+
+    def advance_answered_question():
+        nonlocal game_state, timeout_sound_played, answer_feedback_started
+
+        advanced = game.advance()
+        answer_feedback_started = None
+
+        if not advanced:
+            return
+
+        if game.finished:
+            game_state = show_results()
+            return
+
+        update_music_for_question()
+        quiz_ui.update_answers(game)
+        timeout_sound_played = False
+        play_sound("flip")
+
+        if game.question_number == 11 and game.is_reading:
+            game_state = "reading_cover"
 
     while running:
         delta_time = clock.tick(FPS) / 1000.0
@@ -284,6 +311,7 @@ async def main():
                     play_sound("flip")
                     start_game()
                     timeout_sound_played = False
+                    answer_feedback_started = None
                     game_state = "vocabulary_cover"
 
                 elif action == "help":
@@ -314,6 +342,7 @@ async def main():
 
                         if accepted:
                             timeout_sound_played = False
+                            answer_feedback_started = pygame.time.get_ticks()
 
                             if game.answer_result:
                                 play_sound("correct")
@@ -327,20 +356,7 @@ async def main():
                         quiz_ui.update_answers(game)
 
                     elif action["action"] == "next":
-                        advanced = game.advance()
-
-                        if advanced:
-                            if game.finished:
-                                game_state = show_results()
-                            else:
-                                update_music_for_question()
-                                quiz_ui.update_answers(game)
-                                timeout_sound_played = False
-                                play_sound("flip")
-                                if game.question_number == 11 and game.is_reading:
-                                    game_state = "reading_cover"
-                                if game.question_number == 11 and game.is_reading:
-                                    game_state = "reading_cover"
+                        advance_answered_question()
 
                 # Keyboard shortcuts: continue a passage or advance an answered question.
                 if (
@@ -352,16 +368,7 @@ async def main():
                         quiz_ui.update_answers(game)
 
                     elif game.answer_result is not None:
-                        advanced = game.advance()
-
-                        if advanced:
-                            if game.finished:
-                                game_state = show_results()
-                            else:
-                                update_music_for_question()
-                                quiz_ui.update_answers(game)
-                                timeout_sound_played = False
-                                play_sound("flip")
+                        advance_answered_question()
 
             elif game_state == "results":
                 action = results_ui.handle_event(event)
@@ -370,6 +377,7 @@ async def main():
                     play_sound("flip")
                     start_game()
                     timeout_sound_played = False
+                    answer_feedback_started = None
                     game_state = "vocabulary_cover"
 
                 elif action == "menu":
@@ -382,6 +390,19 @@ async def main():
             if game.timed_out and not timeout_sound_played:
                 play_sound("miss")
                 timeout_sound_played = True
+                if answer_feedback_started is None:
+                    answer_feedback_started = pygame.time.get_ticks()
+
+            # Auto-advance every answered question, including reading comprehension.
+            # The NEXT QUESTION button remains available as a manual override.
+            if (
+                AUTO_ADVANCE_QUESTIONS
+                and game.answer_result is not None
+                and answer_feedback_started is not None
+                and (pygame.time.get_ticks() - answer_feedback_started)
+                    >= AUTO_ADVANCE_DELAY * 1000
+            ):
+                advance_answered_question()
 
         if game_state == "menu":
             menu.update()
