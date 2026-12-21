@@ -470,7 +470,7 @@ class Menu:
                 int(event.x * SCREEN_WIDTH),
                 int(event.y * SCREEN_HEIGHT),
             )
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        elif event.type == pygame.MOUSEBUTTONUP:
             event_pos = event.pos
         else:
             event_pos = None

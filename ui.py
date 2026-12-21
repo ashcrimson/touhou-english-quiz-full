@@ -1526,10 +1526,7 @@ class QuizUI:
                 return None
 
             # Mouse clicks (desktop and Pygbag mouse emulation).
-            if event.type != pygame.MOUSEBUTTONDOWN:
-                return None
-
-            if event.button != 1:
+            if event.type != pygame.MOUSEBUTTONUP:
                 return None
 
             if game.reading_intro:
@@ -1552,7 +1549,7 @@ class QuizUI:
 
         if event.type == pygame.FINGERDOWN:
             event_pos = (int(event.x * SCREEN_WIDTH), int(event.y * SCREEN_HEIGHT))
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        elif event.type == pygame.MOUSEBUTTONUP:
             event_pos = event.pos
         else:
             return None
