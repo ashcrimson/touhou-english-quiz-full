@@ -465,7 +465,7 @@ class Menu:
 
         # Safari/iOS can deliver a real finger event instead of the
         # mouse event that Pygbag commonly emulates on Android.
-        if event.type == pygame.FINGERUP:
+        if event.type == pygame.FINGERDOWN:
             event_pos = (
                 int(event.x * SCREEN_WIDTH),
                 int(event.y * SCREEN_HEIGHT),

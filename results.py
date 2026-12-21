@@ -746,7 +746,7 @@ class ResultsScreen:
             if event.key == pygame.K_ESCAPE:
                 return "menu"
 
-        if event.type == pygame.FINGERUP:
+        if event.type == pygame.FINGERDOWN:
             event_pos = (
                 int(event.x * SCREEN_WIDTH),
                 int(event.y * SCREEN_HEIGHT),

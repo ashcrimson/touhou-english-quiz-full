@@ -1550,7 +1550,7 @@ class QuizUI:
 
             return None
 
-        if event.type == pygame.FINGERUP:
+        if event.type == pygame.FINGERDOWN:
             event_pos = (int(event.x * SCREEN_WIDTH), int(event.y * SCREEN_HEIGHT))
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             event_pos = event.pos
