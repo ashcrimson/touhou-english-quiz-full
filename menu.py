@@ -2,6 +2,7 @@
 import pygame
 import math
 from pathlib import Path
+from settings import SCREEN_WIDTH, SCREEN_HEIGHT
 
 
 class Menu:
@@ -462,16 +463,23 @@ class Menu:
 
     def handle_event(self, event):
 
-        if (
-            event.type == pygame.MOUSEBUTTONDOWN
-            and event.button == 1
-        ):
+        # Safari/iOS can deliver a real finger event instead of the
+        # mouse event that Pygbag commonly emulates on Android.
+        if event.type == pygame.FINGERUP:
+            event_pos = (
+                int(event.x * SCREEN_WIDTH),
+                int(event.y * SCREEN_HEIGHT),
+            )
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            event_pos = event.pos
+        else:
+            event_pos = None
+
+        if event_pos is not None:
 
             for button in self.buttons:
 
-                if button["rect"].collidepoint(
-                    event.pos
-                ):
+                if button["rect"].collidepoint(event_pos):
 
                     label = button["label"]
 

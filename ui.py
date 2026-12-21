@@ -1507,6 +1507,22 @@ class QuizUI:
 
             if event.type == pygame.FINGERUP:
                 self.reading_touch_active = False
+                touch_pos = (
+                    int(event.x * SCREEN_WIDTH),
+                    int(event.y * SCREEN_HEIGHT),
+                )
+                # Treat a tap as a click. A drag will simply miss the
+                # button, while taps work on iOS where no mouse event may
+                # be synthesized.
+                if game.reading_intro:
+                    if self.reading_continue_button.collidepoint(touch_pos):
+                        return {"action": "continue_reading"}
+                elif game.answer_result is None:
+                    for button in self.reading_answer_buttons:
+                        if button["rect"].collidepoint(touch_pos):
+                            return {"action": "answer", "answer": button["answer"]}
+                elif self.reading_next_button.collidepoint(touch_pos):
+                    return {"action": "next"}
                 return None
 
             # Mouse clicks (desktop and Pygbag mouse emulation).
@@ -1534,21 +1550,22 @@ class QuizUI:
 
             return None
 
-        if event.type != pygame.MOUSEBUTTONDOWN:
-            return None
-
-        if event.button != 1:
+        if event.type == pygame.FINGERUP:
+            event_pos = (int(event.x * SCREEN_WIDTH), int(event.y * SCREEN_HEIGHT))
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            event_pos = event.pos
+        else:
             return None
 
         if game.answer_result is None:
             for button in self.answer_buttons:
-                if button["rect"].collidepoint(event.pos):
+                if button["rect"].collidepoint(event_pos):
                     return {
                         "action": "answer",
                         "answer": button["answer"]
                     }
         else:
-            if self.next_button.collidepoint(event.pos):
+            if self.next_button.collidepoint(event_pos):
                 return {"action": "next"}
 
         return None

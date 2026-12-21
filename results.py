@@ -746,15 +746,22 @@ class ResultsScreen:
             if event.key == pygame.K_ESCAPE:
                 return "menu"
 
-        if (
-            event.type == pygame.MOUSEBUTTONDOWN
-            and event.button == 1
-        ):
+        if event.type == pygame.FINGERUP:
+            event_pos = (
+                int(event.x * SCREEN_WIDTH),
+                int(event.y * SCREEN_HEIGHT),
+            )
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            event_pos = event.pos
+        else:
+            event_pos = None
 
-            if self.replay_button.collidepoint(event.pos):
+        if event_pos is not None:
+
+            if self.replay_button.collidepoint(event_pos):
                 return "replay"
 
-            if self.menu_button.collidepoint(event.pos):
+            if self.menu_button.collidepoint(event_pos):
                 return "menu"
 
         return None

@@ -176,12 +176,12 @@ def cover_continue_event(event, button_rect):
     ):
         return True
 
-    if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-        return button_rect.collidepoint(event.pos)
-
     if event.type == pygame.FINGERUP:
         touch_pos = (int(event.x * SCREEN_WIDTH), int(event.y * SCREEN_HEIGHT))
         return button_rect.collidepoint(touch_pos)
+
+    if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        return button_rect.collidepoint(event.pos)
 
     return False
 
