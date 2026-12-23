@@ -133,6 +133,8 @@ class QuizUI:
         self.reading_touch_active = False
         self.reading_touch_last_y = 0
         self.reading_suppressed_finger_id = None
+        # Ignore the residual release/click from the START QUESTIONS tap.
+        self.reading_answers_enabled_at = 0
 
         # Confetti particles shown after a correct answer.
         self.confetti_particles = []
@@ -1552,6 +1554,8 @@ class QuizUI:
                     if self.reading_continue_button.collidepoint(touch_pos):
                         return {"action": "continue_reading"}
                 elif game.answer_result is None:
+                    if pygame.time.get_ticks() < self.reading_answers_enabled_at:
+                        return None
                     for button in self.reading_answer_buttons:
                         if button["rect"].collidepoint(touch_pos):
                             return {"action": "answer", "answer": button["answer"]}
@@ -1569,6 +1573,8 @@ class QuizUI:
                 return None
 
             if game.answer_result is None:
+                if pygame.time.get_ticks() < self.reading_answers_enabled_at:
+                    return None
                 for button in self.reading_answer_buttons:
                     if button["rect"].collidepoint(event.pos):
                         return {

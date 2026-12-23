@@ -392,6 +392,11 @@ async def main():
                     elif action["action"] == "continue_reading":
                         game.continue_reading()
                         quiz_ui.update_answers(game)
+                        # Mobile browsers may emit a second event for the
+                        # same tap after the intro disappears.
+                        quiz_ui.reading_answers_enabled_at = (
+                            pygame.time.get_ticks() + 400
+                        )
 
                     elif action["action"] == "next":
                         advance_answered_question()

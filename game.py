@@ -55,6 +55,10 @@ class GameSession:
 
         self.finished = False
         self.reading_intro = False
+        # Mobile browsers can emit a second input event for the tap that
+        # leaves the reading intro. Keep the first question answer-locked
+        # briefly so that event can never select an answer.
+        self.reading_input_lock = 0.0
 
         self.question_pool = self._create_question_pool()
         self.current_exercise = None
@@ -186,6 +190,7 @@ class GameSession:
             return False
 
         self.reading_intro = False
+        self.reading_input_lock = 0.6
         self._reset_question_state()
         return True
 
@@ -193,6 +198,11 @@ class GameSession:
         """Update the question timer. It remains paused on reading intros."""
         if self.finished or self.reading_intro:
             return
+
+        if self.reading_input_lock > 0:
+            self.reading_input_lock = max(
+                0.0, self.reading_input_lock - delta_time
+            )
 
         if self.answer_result is not None:
             return
@@ -208,7 +218,11 @@ class GameSession:
         Register the player's answer.
         Returns True if accepted, otherwise False.
         """
-        if self.finished or self.reading_intro:
+        if (
+            self.finished
+            or self.reading_intro
+            or self.reading_input_lock > 0
+        ):
             return False
 
         if self.answer_result is not None:
