@@ -257,6 +257,20 @@ async def main():
     music_started = False
     timeout_sound_played = False
     answer_feedback_started = None
+    last_touch_event = -1000
+    ignore_next_mouse_up = False
+    vocabulary_button_rect = pygame.Rect(
+        0,
+        0,
+        0,
+        0
+    )
+    reading_button_rect = pygame.Rect(
+        0,
+        0,
+        0,
+        0
+    )
 
     def advance_answered_question():
         nonlocal game_state, timeout_sound_played, answer_feedback_started
@@ -283,8 +297,32 @@ async def main():
         delta_time = clock.tick(FPS) / 1000.0
 
         for event in pygame.event.get():
+            event_type = event.type
 
-            if event.type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN):
+            if event_type in (
+                pygame.FINGERDOWN,
+                pygame.FINGERMOTION,
+                pygame.FINGERUP
+            ):
+                last_touch_event = pygame.time.get_ticks()
+            elif event_type in (
+                pygame.MOUSEBUTTONDOWN,
+                pygame.MOUSEBUTTONUP
+            ):
+                if pygame.time.get_ticks() - last_touch_event < 500:
+                    continue
+
+                if event_type == pygame.MOUSEBUTTONDOWN:
+                    event = pygame.event.Event(
+                        pygame.MOUSEBUTTONUP,
+                        {"pos": event.pos, "button": event.button}
+                    )
+                    ignore_next_mouse_up = True
+                elif ignore_next_mouse_up:
+                    ignore_next_mouse_up = False
+                    continue
+
+            if event_type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN):
                 if not music_started:
                     play_music("Main Menu Theme.ogg")
                     music_started = True

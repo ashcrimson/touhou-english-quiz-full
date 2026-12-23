@@ -139,6 +139,8 @@ class QuizUI:
         self.miss_effect_age = 0
         self.reading_image_path = None
         self.reading_image = None
+        self.reading_scaled_image = None
+        self.answer_font_cache = {}
         self.reading_answer_buttons = []
 
         # Visual-novel layout: keep the artwork in a LANDSCAPE frame.
@@ -696,10 +698,12 @@ class QuizUI:
 
                 for font_size in range(22, 14, -1):
 
-                    candidate_font = pygame.font.Font(
-                        self.font_path,
-                        font_size
-                    )
+                    if font_size not in self.answer_font_cache:
+                        self.answer_font_cache[font_size] = pygame.font.Font(
+                            self.font_path,
+                            font_size
+                        )
+                    candidate_font = self.answer_font_cache[font_size]
 
                     lines = []
                     current_line = ""
@@ -995,8 +999,10 @@ class QuizUI:
 
         try:
             self.reading_image = pygame.image.load(str(full_path)).convert()
+            self.reading_scaled_image = None
         except (pygame.error, OSError):
             self.reading_image = None
+            self.reading_scaled_image = None
 
     def draw_reading_artwork(self, screen, game):
 
@@ -1018,9 +1024,14 @@ class QuizUI:
             )
             draw_width = max(1, int(source_width * scale))
             draw_height = max(1, int(source_height * scale))
-            image = pygame.transform.smoothscale(
-                image, (draw_width, draw_height)
-            )
+            if (
+                self.reading_scaled_image is None
+                or self.reading_scaled_image.get_size() != (draw_width, draw_height)
+            ):
+                self.reading_scaled_image = pygame.transform.smoothscale(
+                    image, (draw_width, draw_height)
+                )
+            image = self.reading_scaled_image
             image_rect = image.get_rect(center=rect.center)
             screen.blit(image, image_rect)
         else:
@@ -1163,7 +1174,12 @@ class QuizUI:
             font = self.answer_font
             lines = []
             for size in range(22, 14, -1):
-                candidate = pygame.font.Font(self.font_path, size)
+                if size not in self.answer_font_cache:
+                    self.answer_font_cache[size] = pygame.font.Font(
+                        self.font_path,
+                        size
+                    )
+                candidate = self.answer_font_cache[size]
                 candidate_lines = []
                 current = ""
                 for word in answer.split():
@@ -1324,7 +1340,7 @@ class QuizUI:
         origin_x = SCREEN_WIDTH // 2
         origin_y = SCREEN_HEIGHT // 2
 
-        for _ in range(95):
+        for _ in range(48):
             self.confetti_particles.append({
                 "x": float(origin_x + random.randint(-90, 90)),
                 "y": float(origin_y + random.randint(-45, 45)),
@@ -1413,13 +1429,19 @@ class QuizUI:
             if particle["life"] <= 0 or particle["y"] > SCREEN_HEIGHT + 20:
                 continue
 
-            # Rotating little rectangles give the pieces a paper-confetti look.
+            # A few small rectangles avoid per-particle surface and rotation costs
+            # on WebAssembly/mobile browsers.
             size = particle["size"]
-            piece = pygame.Surface((size * 2, size), pygame.SRCALPHA)
-            pygame.draw.rect(piece, particle["color"], (0, 0, size * 2, size))
-            rotated = pygame.transform.rotate(piece, particle["angle"])
-            rect = rotated.get_rect(center=(int(particle["x"]), int(particle["y"])))
-            screen.blit(rotated, rect)
+            pygame.draw.rect(
+                screen,
+                particle["color"],
+                (
+                    int(particle["x"]) - size,
+                    int(particle["y"]) - size // 2,
+                    size * 2,
+                    size
+                )
+            )
             alive.append(particle)
 
         self.confetti_particles = alive
