@@ -55,7 +55,8 @@ class GameSession:
 
         self.finished = False
         self.reading_intro = False
-        # Mobile browsers can emit a second input event for the tap that
+        # AQUÍ QUEDÓ BUENO: mobile browsers can emit a second input event for
+        # the tap that
         # leaves the reading intro. Keep the first question answer-locked
         # briefly so that event can never select an answer.
         self.reading_input_lock = 0.0
