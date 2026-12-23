@@ -1,3 +1,4 @@
+
 <html lang="en-us"><script src="https://pygame-web.github.io/cdn/0.9.3/pythons.js" type=module id="site" data-python="python3.12" data-LINES=42 data-COLUMNS=132 data-os="vtx,snd,gui" async defer>#<!--
 
 print("""
@@ -31,13 +32,13 @@ async def custom_site():
 
     bundle = "touhou_english_quiz"
 
-    # the C or js loader could do that but be explicit.
-    appdir = Path(f"/data/data/{bundle}") # /data/data/touhou_english_quiz
+    # The C or JS loader could do that but be explicit.
+    appdir = Path(f"/data/data/{bundle}")
     appdir.mkdir()
 
 
-    # unpack filesystem from compressed archive into work dir
-    if platform.window.location.host.find('.itch.zone')>0:
+    # Unpack filesystem from compressed archive into work dir.
+    if platform.window.location.host.find('.itch.zone') > 0:
         import zipfile
         async with platform.fopen("touhou_english_quiz.apk", "rb") as archive:
             with zipfile.ZipFile(archive) as zip_ref:
@@ -49,39 +50,33 @@ async def custom_site():
             tar.extractall(path=appdir.as_posix(), filter='tar')
             tar.close()
 
-    # preloader will change to work dir and prepend it to sys.path
-    platform.run_main(PyConfig, loaderhome= appdir / "assets", loadermain=None)
+    # Preloader will change to work dir and prepend it to sys.path.
+    platform.run_main(PyConfig, loaderhome=appdir / "assets", loadermain=None)
 
 
-    # wait preloading complete : that includes images and wasm compilation of bundled modules
-    while embed.counter()<0:
+    # Wait for preloading to complete.
+    while embed.counter() < 0:
         await asyncio.sleep(.1)
 
     main = appdir / "assets" / "main.py"
 
-    # TODO: test for window.webkitAudioContext and block aio loop until gesture if accessing media manager play
-    # before a gesture is recorded ( touch or click )
-
-    # test/wait user media interaction
+    # Test/wait for user media interaction.
     if not platform.window.MM.UME:
 
-        # now that apk is mounted we have access to font cache
-        # but we need to fill __file__ that is not yet set
         __import__(__name__).__file__ = main
 
-        # now make a prompt
-        msg  = "Ready to start ! Please click/touch page"
+        msg = "Ready to start ! Please click/touch page"
         platform.window.infobox.innerText = msg
-        print("\n"*4, f"    * Waiting for media user engagement. {msg} *" , "\n"*4)
+        print("\n" * 4, f"    * Waiting for media user engagement. {msg} *", "\n" * 4)
 
         while not platform.window.MM.UME:
             await asyncio.sleep(.1)
 
-    # start async top level machinery if not started and add a console in any case if requested.
-    await TopLevel_async_handler.start_toplevel(platform.shell, console=window.python.config.debug)
+    await TopLevel_async_handler.start_toplevel(
+        platform.shell,
+        console=window.python.config.debug
+    )
 
-    # now that apk is mounted we have access to font cache
-    # but we need to fill __file__/__name__ that are not yet set
     __import__(__name__).__file__ = main
 
 
@@ -90,9 +85,6 @@ async def custom_site():
 
     await shell.source(main, callback=ui_callback)
 
-    # if you don't reach that step
-    # your main.py has an infinite sync loop somewhere !
-
     platform.window.infobox.style.display = "none"
     platform.window.config.gui_divider = 1
     platform.window.window_resize()
@@ -100,7 +92,7 @@ async def custom_site():
 
     shell.interactive()
 
-asyncio.run( custom_site() )
+asyncio.run(custom_site())
 
 
 
@@ -115,12 +107,8 @@ asyncio.run( custom_site() )
 
 # BEGIN BLOCK
 #
-# now this is the html part you can (and should) customize
-# It is not mandatory : pygame-script when it reads the first line (also called
-# shebang ) of above code create absolute minimal widget set
-# required for running with default rules
-#
-# do not alter that comment block it is separating python code from html code
+# Now this is the HTML part you can customize.
+# Do not alter the comment block separating Python from HTML.
 # =============================================================================
 # --></script><head><!--
 //=============================================================================
@@ -140,23 +128,20 @@ asyncio.run( custom_site() )
 // END BLOCK
 
 
-
-// this dict is available under PyConfig.config from __main__
-
 config = {
-    xtermjs : "1" ,
+    xtermjs : "1",
     _sdl2 : "canvas",
     user_canvas : 0,
     user_canvas_managed : 0,
     gui_divider : 2,
-    ume_block : 1,
+    ume_block : 0,
     can_close : 0,
     archive : "touhou_english_quiz",
     gui_debug : 2,
     cdn : "https://pygame-web.github.io/cdn/0.9.3/",
     autorun : 0,
     PYBUILD : "3.12",
-    fb_ar   :  1.77,
+    fb_ar : 1.77,
     fb_width : "1280",
     fb_height : "720"
 }
@@ -164,11 +149,9 @@ config = {
 function show_infobox() {
     infobox.style.display = "block";
 
-    // Measure box
     const w = infobox.offsetWidth;
     const h = infobox.offsetHeight;
 
-    // Center in viewport
     const left = (window.innerWidth - w) / 2;
     const top = (window.innerHeight - h) / 2;
 
@@ -178,145 +161,431 @@ function show_infobox() {
 
 </script>
 
-    <title>touhou_english_quiz</title>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="viewport" content="height=device-height, initial-scale=1.0">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Touhou English Quiz</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="height=device-height, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"/>
 
+<link rel="icon" type="image/png" href="reimu.png" sizes="16x16">
 
-    <link rel="icon" type="image/png" href="favicon.png" sizes="16x16">
+<style>
+    #status {
+        display: inline-block;
+        vertical-align: top;
+        margin-top: 20px;
+        margin-left: 30px;
+        font-weight: bold;
+        color: rgb(120, 120, 120);
+    }
 
-    <style>
-        #status {
-            display: inline-block;
-            vertical-align: top;
-            margin-top: 20px;
-            margin-left: 30px;
-            font-weight: bold;
-            color: rgb(120, 120, 120);
+    #progress {
+        height: 20px;
+        width: 300px;
+    }
+
+    #infobox {
+        position: fixed;
+        background: green;
+        color: blue;
+        font-weight: bold;
+        padding: 12px 24px;
+        z-index: 999999;
+    }
+
+    div.emscripten {
+        text-align: center;
+    }
+
+    div.emscripten_border {
+        border: 1px solid black;
+    }
+
+    div.thick_border {
+        border: 4px solid black;
+    }
+
+    /* The canvas must not have a border or padding. */
+    canvas.emscripten {
+        border: 0px none;
+        background-color: transparent;
+        width: 100%;
+        height: 100%;
+        z-index: 5;
+        padding: 0;
+        margin: 0 auto;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+    }
+
+    body {
+        font-family: arial;
+        margin: 0;
+        padding: 0;
+        background-color: powderblue;
+    }
+
+    .topright {
+        position: absolute;
+        top: 0px;
+        right: 0px;
+    }
+
+    .bottomright {
+        position: absolute;
+        top: 40%;
+        right: 0px;
+    }
+
+    .center {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .trinfo {
+        position: relative;
+        right: 0px;
+        border: 1px solid black;
+    }
+
+    .framed {
+        position: relative;
+        top: 150px;
+        right: 10px;
+        border: 1px solid black;
+    }
+
+    /* ======================================
+       BOOT SCREEN - HAKUREI SHRINE
+       ====================================== */
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #8bc8e9 !important;
+        color: #49352b;
+        font-family: Georgia, "Times New Roman", serif;
+    }
+
+    #transfer {
+        display: none !important;
+    }
+
+    #infobox {
+        position: fixed !important;
+        left: -10000px !important;
+        top: -10000px !important;
+        width: 1px !important;
+        height: 1px !important;
+        overflow: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
+    #boot-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 999998;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        box-sizing: border-box;
+        background: transparent;
+        color: #49352b;
+        pointer-events: none;
+        transition: opacity .65s ease, visibility .65s ease;
+    }
+
+    #boot-overlay.boot-hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    #boot-panel {
+        width: min(560px, 100%);
+        text-align: center;
+        position: relative;
+        padding: 34px 26px 28px;
+        box-sizing: border-box;
+
+        background:
+            linear-gradient(
+                135deg,
+                rgba(255,255,255,.28),
+                transparent 45%,
+                rgba(150,95,45,.08)
+            ),
+            #f4e8ce;
+
+        border: 5px double #9f3030;
+
+        outline: 2px solid #e3c48b;
+        outline-offset: 4px;
+
+        box-shadow:
+            0 8px 25px rgba(35,25,15,.35),
+            inset 0 0 25px rgba(130,75,30,.10);
+    }
+
+    /* Decorative ornaments. */
+
+    #boot-panel:before,
+    #boot-panel:after {
+        content: "✦";
+        position: absolute;
+        color: #a72d32;
+        font-size: 22px;
+        line-height: 1;
+        background: #f4e8ce;
+        padding: 0 8px;
+    }
+
+    #boot-panel:before {
+        top: -13px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    #boot-panel:after {
+        bottom: -13px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .boot-kicker {
+        color: #9f3030;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: .3em;
+        margin-bottom: 18px;
+    }
+
+    #boot-title {
+        margin: 0;
+        color: #a52b32;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(30px, 7vw, 52px);
+        font-weight: 900;
+        letter-spacing: .025em;
+        line-height: 1.12;
+
+        text-shadow:
+            1px 2px 0 #e4c18c,
+            2px 3px 0 rgba(90,35,25,.15);
+
+        animation: none;
+    }
+
+    .boot-subtitle {
+        margin-top: 14px;
+        color: #72513a;
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: .18em;
+    }
+
+    .boot-divider {
+        height: 2px;
+        margin: 27px 0 22px;
+
+        background: linear-gradient(
+            90deg,
+            transparent,
+            #a72d32,
+            #d5a85c,
+            #a72d32,
+            transparent
+        );
+    }
+
+    .boot-status-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+
+        color: #8e3931;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: .10em;
+        text-align: left;
+    }
+
+    #boot-status {
+        color: #604a39;
+        overflow-wrap: anywhere;
+    }
+
+    #boot-state {
+        color: #a72d32;
+        white-space: nowrap;
+    }
+
+    #boot-progress-track {
+        height: 12px;
+        margin-top: 13px;
+        padding: 2px;
+
+        border: 2px solid #9f3030;
+        background: #e3d2b4;
+
+        box-shadow:
+            inset 0 1px 4px rgba(50,30,15,.25);
+    }
+
+    #boot-progress {
+        width: 34%;
+        height: 100%;
+
+        background: linear-gradient(
+            90deg,
+            #8e2029,
+            #c43c3c,
+            #e2a65b
+        );
+
+        box-shadow: none;
+        animation: boot-loading 2.1s ease-in-out infinite;
+    }
+
+    .boot-footer {
+        margin-top: 22px;
+        color: #80674d;
+        font-size: 10px;
+        font-weight: bold;
+        letter-spacing: .10em;
+    }
+
+    .boot-heart {
+        color: #a72d32;
+        animation: none;
+    }
+
+    @keyframes boot-loading {
+        0% {
+            width: 12%;
+            transform: translateX(0);
         }
 
-        #progress {
-            height: 20px;
-            width: 300px;
+        50% {
+            width: 72%;
+            transform: translateX(25%);
         }
 
-        #infobox {
-            position: fixed; /* center relative to viewport */
-            background: green;
-            color: blue;
-            font-weight: bold;
-            padding: 12px 24px;
- /*           display: none; */
-            z-index: 999999;
+        100% {
+            width: 12%;
+            transform: translateX(0);
         }
-        div.emscripten { text-align: center; }
-        div.emscripten_border { border: 1px solid black; }
-        div.thick_border { border: 4px solid black; }
+    }
 
-        /* the canvas *must not* have any border or padding, or mouse coords will be wrong */
-        /* average size of droid screen 470dp x 320dp  */
-        canvas.emscripten {
-            border: 0px none;
-            background-color: transparent;
-            width: 100%;
-            height: 100%;
-            z-index: 5;
-
-            padding: 0;
-            margin: 0 auto;
-
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            right: 0;
+    @media(max-width: 480px) {
+        #boot-panel {
+            padding: 28px 18px 24px;
         }
 
-        body {
-            font-family: arial;
-            margin: 0;
-            padding: none;
-            background-color:powderblue;
+        .boot-kicker {
+            letter-spacing: .16em;
         }
 
-        .topright{
-           position:absolute;
-           top:0px;
-           right:0px;
+        .boot-status-row {
+            font-size: 10px;
         }
 
-        .bottomright {
-            position:absolute;
-            top: 40%;
-            right: 0px;
+        #boot-title {
+            font-size: clamp(27px, 8vw, 40px);
         }
+    }
+</style>
 
-        .center {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+<script>
+    /*
+    if (navigator.serviceWorker)
+        navigator.serviceWorker.register(
+            "https://pygame-web.github.io/cdn/0.9.3/pygbag0.9.3.js"
+        )
+    else
+        console.warn("Service workers not supported")
+    */
+</script>
 
-        .trinfo{
-           position: relative;
-           right: 0px;
-           border: 1px solid black;
-        }
-
-        .framed{
-           position: relative;
-           top: 150px;
-           right: 10px;
-           border: 1px solid black;
-        }
-    </style>
-
-    <script>
-/*
-        if (navigator.serviceWorker)
-            navigator.serviceWorker.register("https://pygame-web.github.io/cdn/0.9.3/pygbag0.9.3.js")
-        else
-            console.warn("Service workers not supported")
-*/
-    </script>
-
-    <script src="https://pygame-web.github.io/cdn/0.9.3//browserfs.min.js"></script>
+<script src="https://pygame-web.github.io/cdn/0.9.3//browserfs.min.js"></script>
 
 </head>
 
 <body>
 
     <div id="transfer" align=center>
-<!--        <div class="spinner" id='spinner'></div> -->
         <div class="emscripten" id="status">Downloading...</div>
         <div class="emscripten">
             <progress value="0" max="100" id="progress"></progress>
         </div>
     </div>
 
-
-
-    <canvas class="emscripten" id="canvas"
-width="1px"
-height="1px"
-    oncontextmenu="event.preventDefault()" tabindex=1>
+    <canvas
+        class="emscripten"
+        id="canvas"
+        width="1px"
+        height="1px"
+        oncontextmenu="event.preventDefault()"
+        tabindex=1>
     </canvas>
 
-    <canvas class="emscripten" id="canvas3d"
-width="1280px"
-height="720px"
-    oncontextmenu="event.preventDefault()" tabindex=1 hidden>
+    <canvas
+        class="emscripten"
+        id="canvas3d"
+        width="1280px"
+        height="720px"
+        oncontextmenu="event.preventDefault()"
+        tabindex=1
+        hidden>
     </canvas>
 
     <div id="infobox">Loading, please wait ...</div>
 
+    <!-- Boot screen -->
+    <div id="boot-overlay" aria-live="polite">
+        <div id="boot-panel">
+
+            <div class="boot-kicker">
+                HAKUREI SHRINE // GENSOKYO
+            </div>
+
+            <h1 id="boot-title">TOUHOU ENGLISH QUIZ</h1>
+
+            <div class="boot-subtitle">
+                READY TO LEARN ENGLISH?
+            </div>
+
+            <div class="boot-divider"></div>
+
+            <div class="boot-status-row">
+                <span id="boot-status">INITIALIZING GAME...</span>
+                <span id="boot-state">LOADING</span>
+            </div>
+
+            <div id="boot-progress-track">
+                <div id="boot-progress"></div>
+            </div>
+
+            <div class="boot-footer">
+                <span class="boot-heart">✿</span>
+                PLEASE WAIT — THE GAME IS LOADING
+                <span class="boot-heart">✿</span>
+            </div>
+
+        </div>
+    </div>
+
     <div id=html></div>
 
-    <div id=crt  class=bottomright >
+    <div id=crt class=bottomright>
 
         <div id="system" hidden>
             <div class="button-container">
@@ -330,24 +599,27 @@ height="720px"
                 <div id=load_min>min</div>
                 <div id=load_avg>avg</div>
                 <div id=load_max>max</div>
-              <button id="load_rst" disabled>RESET</button>
+                <button id="load_rst" disabled>RESET</button>
             </div>
 
             <div id="level">(battery level unknown)</div>
             <div id="stateBattery">(charging state unknown)</div>
-
         </div>
 
         <div id=box class="emscripten_border" hidden=true>
 
             <div id="info" class="trinfo"></div>
 
-            <iframe id="iframe" class="framed" name="iframe"
-width="470px" height="90%"
-allowtransparency="true"
-style="z-index: 10;"
-style="background: #FFFFFF;"
-frameborder="1"
+            <iframe
+                id="iframe"
+                class="framed"
+                name="iframe"
+                width="470px"
+                height="90%"
+                allowtransparency="true"
+                style="z-index: 10;"
+                style="background: #FFFFFF;"
+                frameborder="1"
                 allowfullscreen="true"
                 webkitallowfullscreen="true"
                 msallowfullscreen="true"
@@ -358,9 +630,7 @@ frameborder="1"
                 scrolling="yes">
             </iframe>
         </div>
-
     </div>
-
 
     <div id="dlg" hidden>
         <input type="file" id="dlg_multifile" multiple accept="image/*">
@@ -373,66 +643,103 @@ frameborder="1"
 
     <script type="application/javascript">
 
-    globalThis.__canvas_resized = (self, ecw, ech) => {
-        console.warn("TODO: panda3d canvas monitor", self, ecw, ech)
-    }
+        globalThis.__canvas_resized = (self, ecw, ech) => {
+            console.warn("TODO: panda3d canvas monitor", self, ecw, ech)
+        }
 
-    async function custom_onload(debug_hidden) {
-        // this is called before anything python is loaded
-        // make your js customization here
-        console.log(__FILE__, "custom_onload")
+        async function custom_onload(debug_hidden) {
+            console.log(__FILE__, "custom_onload")
 
-        pyconsole.hidden = debug_hidden
-        system.hidden = debug_hidden
-        transfer.hidden = debug_hidden
-        info.hidden = debug_hidden
-        box.hidden =  debug_hidden
+            pyconsole.hidden = debug_hidden
+            system.hidden = debug_hidden
+            transfer.hidden = debug_hidden
+            info.hidden = debug_hidden
+            box.hidden = debug_hidden
 
-        show_infobox()
-    }
+            show_infobox()
+        }
 
-    function custom_prerun(){
-        // no python main and no (MEMFS + VFS) yet.
-        console.log(__FILE__, "custom_prerun")
+        function custom_prerun() {
+            console.log(__FILE__, "custom_prerun")
+        }
 
-    }
+        function custom_postrun() {
+            console.log(__FILE__, "custom_postrun")
+        }
 
-    function custom_postrun(){
-        // python main and no VFS filesystem yet.
-        console.log(__FILE__, "custom_postrun")
+        function debug() {
+            python.config.debug = true
+            custom_onload(false)
+            Module.PyRun_SimpleString("shell.uptime()")
+            window_resize()
+        }
 
-    }
+        function info_inline(data) {
+            document.getElementById("info").innerHTML = data
+        }
 
-    function debug() {
-        // allow to gain access to dev tools from js console
-        // but only on desktop. difficult to reach when in iframe
-        python.config.debug = true
-        custom_onload(false)
-        Module.PyRun_SimpleString("shell.uptime()")
-        window_resize()
-    }
+        function info_online(url) {
+            fetch(url)
+                .then((response) => response.text())
+                .then((html) => {
+                    info_inline(html);
+                })
+                .catch((error) => {
+                    console.warn(error);
+                });
+        }
 
-    function info_inline(data){
-        document.getElementById("info").innerHTML = data
-    }
-
-    function info_online(url) {
-        // display info about current APK
-        fetch( url /*, options */)
-            .then((response) => response.text())
-            .then((html) => {
-                info_inline(html);
-        })
-        .catch((error) => {
-            console.warn(error);
-        });
-    }
-
-    function frame_online(url) {
-        window.frames["iframe"].location = url;
-    }
+        function frame_online(url) {
+            window.frames["iframe"].location = url;
+        }
 
     </script>
+
+    <!-- Update boot status from Pygbag's infobox -->
+    <script>
+        (function() {
+            const overlay = document.getElementById("boot-overlay");
+            const status = document.getElementById("boot-status");
+            const state = document.getElementById("boot-state");
+            const info = document.getElementById("infobox");
+
+            if (!overlay || !info || !status || !state) return;
+
+            function syncBootStatus() {
+                const message = (info.textContent || "").trim();
+
+                if (message) {
+                    status.textContent = message.toUpperCase();
+
+                    state.textContent =
+                        message.toLowerCase().includes("ready")
+                        ? "WAITING"
+                        : "LOADING";
+                }
+
+                if (info.style.display === "none") {
+                    overlay.classList.add("boot-hidden");
+
+                    window.setTimeout(() => {
+                        overlay.style.display = "none";
+                    }, 750);
+                }
+            }
+
+            new MutationObserver(syncBootStatus).observe(info, {
+                childList: true,
+                characterData: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ["style"]
+            });
+
+            syncBootStatus();
+        })();
+    </script>
+
+    <!-- Yukkuri Reimu runner -->
+    <script src="kangel_runner.js"></script>
 
 </body>
 </html>
