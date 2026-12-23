@@ -132,6 +132,7 @@ class QuizUI:
         # Touch dragging support for Android / Pygbag.
         self.reading_touch_active = False
         self.reading_touch_last_y = 0
+        self.reading_suppressed_finger_id = None
 
         # Confetti particles shown after a correct answer.
         self.confetti_particles = []
@@ -1506,6 +1507,13 @@ class QuizUI:
                     int(event.y * SCREEN_HEIGHT)
                 )
 
+                if (
+                    game.reading_intro
+                    and self.reading_continue_button.collidepoint(touch_pos)
+                ):
+                    self.reading_suppressed_finger_id = event.finger_id
+                    return {"action": "continue_reading"}
+
                 if self.reading_viewport.collidepoint(touch_pos):
                     self.reading_touch_active = True
                     self.reading_touch_last_y = touch_pos[1]
@@ -1529,6 +1537,10 @@ class QuizUI:
 
             if event.type == pygame.FINGERUP:
                 self.reading_touch_active = False
+                if event.finger_id == self.reading_suppressed_finger_id:
+                    self.reading_suppressed_finger_id = None
+                    return None
+
                 touch_pos = (
                     int(event.x * SCREEN_WIDTH),
                     int(event.y * SCREEN_HEIGHT),
